@@ -1195,11 +1195,33 @@ const PLAYABLE = ALL_WORDS.filter(w => w.name.length >= 5 && w.name.length <= 14
 function seededShuffle(arr, seed) {
   const a = [...arr];
   let state = BigInt(seed);
+  const MASK64 = 0xFFFFFFFFFFFFFFFFn;
+
+  function nextState() {
+    state = (state * 6364136223846793005n + 1442695040888963407n) & MASK64;
+    return state;
+  }
+
+  // Lemire's nearly divisionless algorithm — matches Swift's next(upperBound:)
+  function nextInRange(upperBound) {
+    const ub = BigInt(upperBound);
+    let random = nextState();
+    let m = random * ub;
+    let low = m & MASK64;
+    if (low < ub) {
+      const t = (0x10000000000000000n - ub) % ub;
+      while (low < t) {
+        random = nextState();
+        m = random * ub;
+        low = m & MASK64;
+      }
+    }
+    return Number(m >> 64n);
+  }
+
   const n = a.length;
   for (let i = 0; i < n - 1; i++) {
-    const range = BigInt(n - i);
-    state = (state * 6364136223846793005n + 1442695040888963407n) & 0xFFFFFFFFFFFFFFFFn;
-    const j = i + Number(state % range);
+    const j = i + nextInRange(n - i);
     if (i !== j) [a[i], a[j]] = [a[j], a[i]];
   }
   return a;
