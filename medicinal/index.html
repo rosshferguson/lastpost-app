@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Medicinal — The Medical Word Game</title>
+<style>
+:root {
+  --bg: #121212;
+  --surface: #1e1e1e;
+  --border: #3a3a3a;
+  --text: #ffffff;
+  --text-muted: #888;
+  --correct: #538d4e;
+  --present: #b59f3b;
+  --absent: #3a3a3c;
+  --key-bg: #818384;
+  --accent: #4A90D9;
+  --clue-bg: #152135;
+  --clue-border: #2d5a9e;
+  --def-bg: #132613;
+  --def-border: #3a6b3a;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overscroll-behavior:none;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  display:flex;flex-direction:column;align-items:center;
+  min-height:100vh;overflow-x:hidden;
+}
+header{
+  width:100%;max-width:500px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 16px;border-bottom:1px solid var(--border);
+  flex-shrink:0;
+}
+.logo{display:flex;align-items:center;gap:8px;}
+.logo-icon{font-size:22px;}
+.logo-text{font-size:20px;font-weight:700;letter-spacing:-0.5px;}
+.header-btns{display:flex;gap:6px;}
+.icon-btn{
+  background:none;border:none;color:var(--text-muted);
+  font-size:18px;cursor:pointer;padding:6px;border-radius:8px;
+  transition:background .15s;
+}
+.icon-btn:hover{background:var(--surface);}
+main{
+  width:100%;max-width:500px;padding:10px 12px 4px;
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  flex:1;
+}
+.word-hint{font-size:12px;color:var(--text-muted);letter-spacing:.5px;}
+#clue-area{width:100%;display:flex;flex-direction:column;gap:6px;}
+.clue-card{
+  background:var(--clue-bg);border:1px solid var(--clue-border);
+  border-radius:10px;padding:9px 13px;display:flex;align-items:center;gap:10px;
+  animation:fadeSlide .3s ease;
+}
+.clue-card.def{background:var(--def-bg);border-color:var(--def-border);}
+.clue-emoji{font-size:18px;flex-shrink:0;}
+.clue-content{flex:1;min-width:0;}
+.clue-label{font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px;}
+.clue-value{font-size:14px;font-weight:500;line-height:1.3;}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(-5px);}to{opacity:1;transform:translateY(0);}}
+#reveal-area{width:100%;display:flex;justify-content:center;}
+.reveal-btn{
+  background:var(--accent);color:#fff;border:none;border-radius:20px;
+  padding:7px 16px;font-size:13px;font-weight:600;cursor:pointer;
+  transition:opacity .15s;
+}
+.reveal-btn:active{opacity:.7;}
+#error-msg{
+  font-size:13px;color:#fff;background:rgba(255,255,255,.12);
+  padding:7px 16px;border-radius:6px;opacity:0;transition:opacity .2s;
+  pointer-events:none;
+}
+#error-msg.vis{opacity:1;}
+#grid{display:flex;flex-direction:column;gap:5px;align-items:center;}
+.grid-row{display:flex;gap:5px;}
+.tile{
+  width:var(--ts,52px);height:var(--ts,52px);
+  border:2px solid var(--border);border-radius:4px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:calc(var(--ts,52px)*.42);font-weight:700;
+  text-transform:uppercase;color:var(--text);
+  user-select:none;-webkit-user-select:none;
+  transition:border-color .1s;
+}
+.tile[data-s=filled]{border-color:#666;}
+.tile[data-s=correct]{background:var(--correct);border-color:var(--correct);color:#fff;}
+.tile[data-s=present]{background:var(--present);border-color:var(--present);color:#fff;}
+.tile[data-s=absent]{background:var(--absent);border-color:var(--absent);color:#fff;}
+.tile[data-s=penalty]{background:#202020;border-color:#2a2a2a;color:#444;font-size:calc(var(--ts,52px)*.55);}
+/* Staggered flip classes */
+.f0{animation:flip .5s ease forwards;animation-delay:0s;}
+.f1{animation:flip .5s ease forwards;animation-delay:.1s;}
+.f2{animation:flip .5s ease forwards;animation-delay:.2s;}
+.f3{animation:flip .5s ease forwards;animation-delay:.3s;}
+.f4{animation:flip .5s ease forwards;animation-delay:.4s;}
+.f5{animation:flip .5s ease forwards;animation-delay:.5s;}
+.f6{animation:flip .5s ease forwards;animation-delay:.6s;}
+.f7{animation:flip .5s ease forwards;animation-delay:.7s;}
+.f8{animation:flip .5s ease forwards;animation-delay:.8s;}
+.f9{animation:flip .5s ease forwards;animation-delay:.9s;}
+.f10{animation:flip .5s ease forwards;animation-delay:1.0s;}
+.f11{animation:flip .5s ease forwards;animation-delay:1.1s;}
+.f12{animation:flip .5s ease forwards;animation-delay:1.2s;}
+.f13{animation:flip .5s ease forwards;animation-delay:1.3s;}
+@keyframes flip{0%{transform:rotateX(0);}50%{transform:rotateX(-90deg);}100%{transform:rotateX(0);}}
+@keyframes shake{0%,100%{transform:translateX(0);}20%{transform:translateX(-6px);}40%{transform:translateX(6px);}60%{transform:translateX(-4px);}80%{transform:translateX(4px);}}
+.shake{animation:shake .4s ease;}
+#keyboard{
+  width:100%;max-width:500px;
+  display:flex;flex-direction:column;gap:7px;
+  padding:0 4px;margin-top:4px;
+}
+.kb-row{display:flex;gap:5px;justify-content:center;}
+.key{
+  flex:1;max-width:40px;min-width:26px;height:54px;
+  background:var(--key-bg);border:none;border-radius:6px;
+  color:#fff;font-size:13px;font-weight:700;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  text-transform:uppercase;user-select:none;-webkit-user-select:none;
+  transition:background .12s;
+}
+.key.wide{flex:1.5;max-width:60px;font-size:12px;}
+.key[data-s=correct]{background:var(--correct);}
+.key[data-s=present]{background:var(--present);}
+.key[data-s=absent]{background:#333;}
+.key:active{opacity:.7;}
+#giveup-btn{
+  background:none;border:1px solid var(--border);color:var(--text-muted);
+  border-radius:20px;padding:5px 14px;font-size:12px;cursor:pointer;
+  margin-top:4px;transition:all .15s;
+}
+#giveup-btn:hover{border-color:#555;color:#aaa;}
+/* Modals */
+.backdrop{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,.78);
+  z-index:100;align-items:flex-end;justify-content:center;
+}
+.backdrop.open{display:flex;animation:fadeIn .2s ease;}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+.modal{
+  background:#1e1e1e;border-radius:20px 20px 0 0;
+  width:100%;max-width:500px;padding:20px 20px 44px;
+  max-height:88vh;overflow-y:auto;
+  animation:slideUp .3s ease;
+}
+@keyframes slideUp{from{transform:translateY(40px);}to{transform:translateY(0);}}
+.modal-handle{width:36px;height:4px;background:#444;border-radius:2px;margin:0 auto 18px;}
+.modal-title{font-size:19px;font-weight:700;text-align:center;margin-bottom:16px;}
+/* Result */
+.res-word{text-align:center;margin-bottom:14px;}
+.res-word-name{font-size:26px;font-weight:800;text-transform:uppercase;letter-spacing:2px;}
+.res-word-def{font-size:13px;color:var(--text-muted);margin-top:5px;font-style:italic;line-height:1.4;}
+.res-status{text-align:center;margin-bottom:14px;}
+.res-emoji{font-size:30px;}
+.res-text{font-size:17px;font-weight:600;margin-top:4px;}
+.res-clues{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;}
+.res-grid{font-family:monospace;font-size:18px;text-align:center;letter-spacing:1px;margin-bottom:14px;line-height:1.5;white-space:pre;}
+.timer-wrap{text-align:center;margin-bottom:16px;}
+.timer-label{font-size:12px;color:var(--text-muted);margin-bottom:3px;}
+.timer-val{font-size:22px;font-weight:700;font-family:monospace;}
+.res-actions{display:flex;flex-direction:column;gap:9px;}
+.btn-primary{
+  background:var(--accent);color:#fff;border:none;border-radius:12px;
+  padding:13px;font-size:15px;font-weight:600;cursor:pointer;width:100%;
+}
+.btn-secondary{
+  background:var(--surface);color:var(--text);border:1px solid var(--border);
+  border-radius:12px;padding:11px;font-size:14px;cursor:pointer;width:100%;
+  text-decoration:none;display:block;text-align:center;
+}
+.btn-primary:active,.btn-secondary:active{opacity:.8;}
+/* How to play */
+.htp-sec{margin-bottom:14px;}
+.htp-sec h3{font-size:12px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:7px;}
+.htp-sec p{font-size:14px;color:#ccc;line-height:1.5;}
+.htp-ex{display:flex;gap:4px;margin:8px 0;justify-content:center;}
+.htp-t{width:40px;height:40px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;}
+.htp-t.c{background:var(--correct);}
+.htp-t.p{background:var(--present);}
+.htp-t.a{background:var(--absent);}
+.htp-t.e{border:2px solid var(--border);}
+/* Confirm dialog */
+.confirm-wrap{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);
+  z-index:200;align-items:center;justify-content:center;padding:20px;
+}
+.confirm-wrap.open{display:flex;}
+.confirm-box{
+  background:#2a2a2a;border-radius:16px;padding:22px 18px;
+  width:100%;max-width:320px;text-align:center;
+}
+.confirm-title{font-size:17px;font-weight:700;margin-bottom:9px;}
+.confirm-msg{font-size:14px;color:#bbb;margin-bottom:18px;line-height:1.4;}
+.confirm-btns{display:flex;gap:9px;}
+.confirm-btn{
+  flex:1;padding:11px;border-radius:10px;border:none;
+  font-size:14px;font-weight:600;cursor:pointer;
+}
+.confirm-btn.cancel{background:#3a3a3a;color:#fff;}
+.confirm-btn.ok{background:var(--accent);color:#fff;}
+/* Toast */
+#toast{
+  position:fixed;top:20%;left:50%;transform:translateX(-50%);
+  background:rgba(255,255,255,.15);color:#fff;
+  padding:9px 18px;border-radius:20px;font-size:13px;
+  pointer-events:none;opacity:0;transition:opacity .3s;
+  z-index:999;backdrop-filter:blur(8px);
+}
+#toast.show{opacity:1;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <span class="logo-icon">💊</span>
+    <span class="logo-text">Medicinal</span>
+  </div>
+  <div class="header-btns">
+    <button class="icon-btn" id="stats-btn" title="Stats">📊</button>
+    <button class="icon-btn" id="help-btn" title="How to Play">❓</button>
+  </div>
+</header>
+
+<main>
+  <div class="word-hint" id="word-hint"></div>
+  <div id="clue-area"></div>
+  <div id="reveal-area"></div>
+  <div id="error-msg"></div>
+  <div id="grid"></div>
+  <div id="keyboard"></div>
+  <button id="giveup-btn">Give Up</button>
+</main>
+
+<!-- Result modal -->
+<div class="backdrop" id="result-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div id="result-content"></div>
+  </div>
+</div>
+
+<!-- How to play modal -->
+<div class="backdrop" id="htp-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">How to Play</div>
+    <div class="htp-sec">
+      <p>Guess the medical word in 6 attempts. Each guess must be a valid medical term.</p>
+    </div>
+    <div class="htp-sec">
+      <h3>Tiles</h3>
+      <div class="htp-ex">
+        <div class="htp-t c">R</div><div class="htp-t e">A</div><div class="htp-t e">M</div>
+        <div class="htp-t e">I</div><div class="htp-t e">P</div><div class="htp-t e">R</div>
+        <div class="htp-t e">I</div><div class="htp-t e">L</div>
+      </div>
+      <p><strong style="color:var(--correct)">Green</strong> — right letter, right position</p>
+      <br>
+      <div class="htp-ex">
+        <div class="htp-t e">R</div><div class="htp-t p">A</div><div class="htp-t e">M</div>
+        <div class="htp-t e">I</div><div class="htp-t e">P</div><div class="htp-t e">R</div>
+        <div class="htp-t e">I</div><div class="htp-t e">L</div>
+      </div>
+      <p><strong style="color:var(--present)">Yellow</strong> — right letter, wrong position</p>
+      <br>
+      <div class="htp-ex">
+        <div class="htp-t e">R</div><div class="htp-t e">A</div><div class="htp-t a">M</div>
+        <div class="htp-t e">I</div><div class="htp-t e">P</div><div class="htp-t e">R</div>
+        <div class="htp-t e">I</div><div class="htp-t e">L</div>
+      </div>
+      <p><strong style="color:#555">Grey</strong> — letter not in the word</p>
+    </div>
+    <div class="htp-sec">
+      <h3>Clues</h3>
+      <p>After 2 wrong guesses the body system is revealed automatically. After 4, the drug class or category is shown. You can reveal clues early but it costs attempts (rows are skipped).</p>
+    </div>
+    <div class="htp-sec">
+      <h3>Words</h3>
+      <p>Words are 5–14 letters long: drugs, conditions, anatomy, terminology, and procedures. A new word appears every day at midnight.</p>
+    </div>
+    <br>
+    <button class="btn-primary" onclick="closeBackdrop('htp-modal')">Got it</button>
+  </div>
+</div>
+
+<!-- Confirm clue dialog -->
+<div class="confirm-wrap" id="confirm-dlg">
+  <div class="confirm-box">
+    <div class="confirm-title" id="confirm-title">Reveal Clue?</div>
+    <div class="confirm-msg" id="confirm-msg"></div>
+    <div class="confirm-btns">
+      <button class="confirm-btn cancel" onclick="document.getElementById('confirm-dlg').classList.remove('open')">Cancel</button>
+      <button class="confirm-btn ok" id="confirm-ok">Reveal</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast">Copied!</div>
+
+<script>
+// ============================================================
+// BODY SYSTEMS & WORD TYPES
+// ============================================================
+const BS = {
+  cv:     {name:'Cardiovascular',          emoji:'❤️'},
+  cns:    {name:'Central Nervous System',  emoji:'🧠'},
+  resp:   {name:'Respiratory',             emoji:'🫁'},
+  gi:     {name:'Gastrointestinal',        emoji:'🫃'},
+  endo:   {name:'Endocrine & Metabolic',   emoji:'⚗️'},
+  msk:    {name:'Musculoskeletal',         emoji:'🦴'},
+  id:     {name:'Infectious Disease',      emoji:'🦠'},
+  rheum:  {name:'Rheumatology',            emoji:'🔬'},
+  uro:    {name:'Urology & Renal',         emoji:'💧'},
+  haem:   {name:'Haematology',             emoji:'🩸'},
+  derm:   {name:'Dermatology',             emoji:'🧴'},
+  repro:  {name:'Reproductive',            emoji:'🌸'},
+  immuno: {name:'Immunology',              emoji:'🛡️'},
+  allergy:{name:'Allergy',                 emoji:'🌿'},
+  onco:   {name:'Oncology',               emoji:'🎗️'},
+};
+const WT = {
+  drug: {label:'Drug',      catLabel:'Drug Class',         emoji:'💊'},
+  cond: {label:'Condition', catLabel:'Condition Type',     emoji:'🩺'},
+  anat: {label:'Anatomy',   catLabel:'Anatomical Region',  emoji:'🫀'},
+  term: {label:'Term',      catLabel:'Term Type',          emoji:'📖'},
+  proc: {label:'Procedure', catLabel:'Procedure Type',     emoji:'⚕️'},
+};
+
+// ============================================================
+// WORD CATALOGUE  [name, bodySystem, category, wordType, definition?]
+// ============================================================
+const RAW = [
+// DRUGS — Statins
+['atorvastatin','cv','Statin','drug'],['simvastatin','cv','Statin','drug'],
+['rosuvastatin','cv','Statin','drug'],['pravastatin','cv','Statin','drug'],
+// ACE Inhibitors
+['ramipril','cv','ACE Inhibitor','drug'],['lisinopril','cv','ACE Inhibitor','drug'],
+['perindopril','cv','ACE Inhibitor','drug'],['enalapril','cv','ACE Inhibitor','drug'],
+['captopril','cv','ACE Inhibitor','drug'],
+// ARBs
+['losartan','cv','Angiotensin Receptor Blocker','drug'],['candesartan','cv','Angiotensin Receptor Blocker','drug'],
+['valsartan','cv','Angiotensin Receptor Blocker','drug'],['irbesartan','cv','Angiotensin Receptor Blocker','drug'],
+['olmesartan','cv','Angiotensin Receptor Blocker','drug'],
+// Beta Blockers
+['bisoprolol','cv','Beta Blocker','drug'],['atenolol','cv','Beta Blocker','drug'],
+['carvedilol','cv','Beta Blocker','drug'],['metoprolol','cv','Beta Blocker','drug'],
+['propranolol','cv','Beta Blocker','drug'],['nebivolol','cv','Beta Blocker','drug'],
+['labetalol','cv','Alpha & Beta Blocker','drug'],['sotalol','cv','Antiarrhythmic','drug'],
+// Calcium Channel Blockers
+['amlodipine','cv','Calcium Channel Blocker','drug'],['nifedipine','cv','Calcium Channel Blocker','drug'],
+['diltiazem','cv','Calcium Channel Blocker','drug'],['verapamil','cv','Calcium Channel Blocker','drug'],
+['felodipine','cv','Calcium Channel Blocker','drug'],
+// Diuretics
+['furosemide','cv','Loop Diuretic','drug'],['bumetanide','cv','Loop Diuretic','drug'],
+['spironolactone','cv','Potassium-Sparing Diuretic','drug'],['indapamide','cv','Thiazide-Like Diuretic','drug'],
+['metolazone','cv','Thiazide-Like Diuretic','drug'],
+// Anticoagulants & Antiplatelets
+['warfarin','cv','Vitamin K Antagonist','drug'],['apixaban','cv','Direct Oral Anticoagulant','drug'],
+['rivaroxaban','cv','Direct Oral Anticoagulant','drug'],['dabigatran','cv','Direct Oral Anticoagulant','drug'],
+['edoxaban','cv','Direct Oral Anticoagulant','drug'],['clopidogrel','cv','Antiplatelet','drug'],
+['aspirin','cv','Antiplatelet','drug'],['ticagrelor','cv','Antiplatelet','drug'],
+// Other CV
+['digoxin','cv','Cardiac Glycoside','drug'],['amiodarone','cv','Antiarrhythmic','drug'],
+['flecainide','cv','Antiarrhythmic','drug'],['doxazosin','cv','Alpha Blocker','drug'],
+['isosorbide','cv','Nitrate','drug'],['hydralazine','cv','Vasodilator','drug'],
+['methyldopa','cv','Centrally Acting Antihypertensive','drug'],['clonidine','cv','Centrally Acting Antihypertensive','drug'],
+['ezetimibe','cv','Cholesterol Absorption Inhibitor','drug'],['bezafibrate','cv','Fibrate','drug'],
+['fenofibrate','cv','Fibrate','drug'],['adenosine','cv','Antiarrhythmic','drug'],
+['atropine','cv','Anticholinergic','drug'],
+// CNS — SSRIs/SNRIs
+['sertraline','cns','SSRI','drug'],['fluoxetine','cns','SSRI','drug'],
+['citalopram','cns','SSRI','drug'],['escitalopram','cns','SSRI','drug'],
+['paroxetine','cns','SSRI','drug'],['venlafaxine','cns','SNRI','drug'],
+['duloxetine','cns','SNRI','drug'],
+// Antidepressants
+['mirtazapine','cns','Noradrenergic Antidepressant','drug'],['amitriptyline','cns','Tricyclic Antidepressant','drug'],
+['nortriptyline','cns','Tricyclic Antidepressant','drug'],['clomipramine','cns','Tricyclic Antidepressant','drug'],
+['imipramine','cns','Tricyclic Antidepressant','drug'],['trazodone','cns','SARI Antidepressant','drug'],
+['vortioxetine','cns','Multimodal Antidepressant','drug'],['agomelatine','cns','Melatonergic Antidepressant','drug'],
+['flupentixol','cns','Antidepressant / Antipsychotic','drug'],['bupropion','cns','NDRI Antidepressant','drug'],
+['buspirone','cns','Anxiolytic','drug'],
+// Mood & Antipsychotics
+['lithium','cns','Mood Stabiliser','drug'],['quetiapine','cns','Atypical Antipsychotic','drug'],
+['olanzapine','cns','Atypical Antipsychotic','drug'],['risperidone','cns','Atypical Antipsychotic','drug'],
+['aripiprazole','cns','Atypical Antipsychotic','drug'],['clozapine','cns','Atypical Antipsychotic','drug'],
+['haloperidol','cns','Typical Antipsychotic','drug'],['chlorpromazine','cns','Typical Antipsychotic','drug'],
+['amisulpride','cns','Atypical Antipsychotic','drug'],['procyclidine','cns','Anticholinergic','drug'],
+// Benzodiazepines & Hypnotics
+['diazepam','cns','Benzodiazepine','drug'],['lorazepam','cns','Benzodiazepine','drug'],
+['clonazepam','cns','Benzodiazepine','drug'],['midazolam','cns','Benzodiazepine','drug'],
+['temazepam','cns','Benzodiazepine','drug'],['zopiclone','cns','Z-Drug Hypnotic','drug'],
+['zolpidem','cns','Z-Drug Hypnotic','drug'],['melatonin','cns','Melatonin Receptor Agonist','drug'],
+// Anticonvulsants
+['gabapentin','cns','Gabapentinoid','drug'],['pregabalin','cns','Gabapentinoid','drug'],
+['carbamazepine','cns','Anticonvulsant','drug'],['valproate','cns','Anticonvulsant','drug'],
+['lamotrigine','cns','Anticonvulsant','drug'],['levetiracetam','cns','Anticonvulsant','drug'],
+['topiramate','cns','Anticonvulsant','drug'],['phenytoin','cns','Anticonvulsant','drug'],
+['phenobarbital','cns','Barbiturate Anticonvulsant','drug'],['oxcarbazepine','cns','Anticonvulsant','drug'],
+['lacosamide','cns','Anticonvulsant','drug'],
+// Migraine
+['sumatriptan','cns','Triptan','drug'],['rizatriptan','cns','Triptan','drug'],
+['naratriptan','cns','Triptan','drug'],['zolmitriptan','cns','Triptan','drug'],
+['pizotifen','cns','Migraine Prophylaxis','drug'],
+// Dementia, Opioids, Misc CNS
+['donepezil','cns','Acetylcholinesterase Inhibitor','drug'],['memantine','cns','NMDA Antagonist','drug'],
+['rivastigmine','cns','Acetylcholinesterase Inhibitor','drug'],['morphine','cns','Opioid Analgesic','drug'],
+['oxycodone','cns','Opioid Analgesic','drug'],['fentanyl','cns','Opioid Analgesic','drug'],
+['tramadol','cns','Opioid Analgesic','drug'],['codeine','cns','Opioid Analgesic','drug'],
+['buprenorphine','cns','Partial Opioid Agonist','drug'],['paracetamol','cns','Analgesic','drug'],
+['naloxone','cns','Opioid Antagonist','drug'],['naltrexone','cns','Opioid Antagonist','drug'],
+['ketamine','cns','NMDA Antagonist','drug'],['diamorphine','cns','Opioid Analgesic','drug'],
+['cyclizine','cns','Antihistamine Antiemetic','drug'],['hyoscine','cns','Anticholinergic Antiemetic','drug'],
+['betahistine','cns','Histamine Analogue','drug'],['cinnarizine','cns','Antihistamine','drug'],
+['glycopyrronium','cns','Anticholinergic','drug'],['acamprosate','cns','Alcohol Dependence Treatment','drug'],
+['disulfiram','cns','Alcohol Deterrent','drug'],['varenicline','cns','Smoking Cessation','drug'],
+['thiamine','cns','Vitamin B1','drug'],['pyridoxine','cns','Vitamin B6','drug'],
+// Respiratory
+['salbutamol','resp','Short-Acting Beta-2 Agonist','drug'],['salmeterol','resp','Long-Acting Beta-2 Agonist','drug'],
+['formoterol','resp','Long-Acting Beta-2 Agonist','drug'],['tiotropium','resp','Long-Acting Anticholinergic','drug'],
+['ipratropium','resp','Short-Acting Anticholinergic','drug'],['beclometasone','resp','Inhaled Corticosteroid','drug'],
+['fluticasone','resp','Inhaled Corticosteroid','drug'],['budesonide','resp','Inhaled Corticosteroid','drug'],
+['montelukast','resp','Leukotriene Receptor Antagonist','drug'],['theophylline','resp','Methylxanthine','drug'],
+['carbocisteine','resp','Mucolytic','drug'],['aminophylline','resp','Methylxanthine','drug'],
+// GI
+['omeprazole','gi','Proton Pump Inhibitor','drug'],['lansoprazole','gi','Proton Pump Inhibitor','drug'],
+['pantoprazole','gi','Proton Pump Inhibitor','drug'],['esomeprazole','gi','Proton Pump Inhibitor','drug'],
+['ondansetron','gi','5-HT3 Antagonist','drug'],['metoclopramide','gi','Prokinetic','drug'],
+['domperidone','gi','Dopamine Antagonist','drug'],['loperamide','gi','Antidiarrhoeal','drug'],
+['lactulose','gi','Osmotic Laxative','drug'],['macrogol','gi','Osmotic Laxative','drug'],
+['senna','gi','Stimulant Laxative','drug'],['bisacodyl','gi','Stimulant Laxative','drug'],
+['mesalazine','gi','Aminosalicylate','drug'],['azathioprine','gi','Immunosuppressant','drug'],
+['colestyramine','gi','Bile Acid Sequestrant','drug'],['prucalopride','gi','5-HT4 Agonist','drug'],
+['linaclotide','gi','Guanylate Cyclase Agonist','drug'],
+// Endocrine
+['metformin','endo','Biguanide','drug'],['gliclazide','endo','Sulphonylurea','drug'],
+['glipizide','endo','Sulphonylurea','drug'],['glimepiride','endo','Sulphonylurea','drug'],
+['pioglitazone','endo','Thiazolidinedione','drug'],['sitagliptin','endo','DPP-4 Inhibitor','drug'],
+['linagliptin','endo','DPP-4 Inhibitor','drug'],['empagliflozin','endo','SGLT-2 Inhibitor','drug'],
+['dapagliflozin','endo','SGLT-2 Inhibitor','drug'],['canagliflozin','endo','SGLT-2 Inhibitor','drug'],
+['liraglutide','endo','GLP-1 Agonist','drug'],['semaglutide','endo','GLP-1 Agonist','drug'],
+['dulaglutide','endo','GLP-1 Agonist','drug'],['exenatide','endo','GLP-1 Agonist','drug'],
+['levothyroxine','endo','Thyroid Hormone','drug'],['carbimazole','endo','Antithyroid Drug','drug'],
+['prednisolone','endo','Corticosteroid','drug'],['dexamethasone','endo','Corticosteroid','drug'],
+['hydrocortisone','endo','Corticosteroid','drug'],['fludrocortisone','endo','Mineralocorticoid','drug'],
+['glucagon','endo','Pancreatic Hormone','drug'],['orlistat','endo','Lipase Inhibitor','drug'],
+['colecalciferol','endo','Vitamin D','drug'],['alfacalcidol','endo','Active Vitamin D','drug'],
+// MSK & Bone
+['alendronate','msk','Bisphosphonate','drug'],['risedronate','msk','Bisphosphonate','drug'],
+['zoledronate','msk','Bisphosphonate','drug'],['raloxifene','msk','SERM','drug'],
+['denosumab','msk','RANK Ligand Inhibitor','drug'],['baclofen','msk','Muscle Relaxant','drug'],
+['quinine','msk','Muscle Cramp Treatment','drug'],['ibuprofen','msk','NSAID','drug'],
+['naproxen','msk','NSAID','drug'],['diclofenac','msk','NSAID','drug'],
+['celecoxib','msk','COX-2 Inhibitor','drug'],['colchicine','msk','Anti-Gout','drug'],
+['allopurinol','msk','Xanthine Oxidase Inhibitor','drug'],['febuxostat','msk','Xanthine Oxidase Inhibitor','drug'],
+// Rheumatology
+['methotrexate','rheum','DMARD','drug'],['sulfasalazine','rheum','DMARD','drug'],
+['leflunomide','rheum','DMARD','drug'],['adalimumab','rheum','TNF Inhibitor Biologic','drug'],
+['infliximab','rheum','TNF Inhibitor Biologic','drug'],['etanercept','rheum','TNF Inhibitor Biologic','drug'],
+['rituximab','rheum','Anti-CD20 Biologic','drug'],['tocilizumab','rheum','IL-6 Inhibitor Biologic','drug'],
+['ustekinumab','rheum','IL-12/23 Inhibitor Biologic','drug'],['secukinumab','rheum','IL-17 Inhibitor Biologic','drug'],
+['abatacept','rheum','T-Cell Costimulation Inhibitor','drug'],['baricitinib','rheum','JAK Inhibitor','drug'],
+['tofacitinib','rheum','JAK Inhibitor','drug'],['upadacitinib','rheum','JAK Inhibitor','drug'],
+// Antibiotics
+['amoxicillin','id','Penicillin','drug'],['flucloxacillin','id','Penicillin','drug'],
+['cefalexin','id','Cephalosporin','drug'],['ceftriaxone','id','Cephalosporin','drug'],
+['clindamycin','id','Lincosamide Antibiotic','drug'],['ciprofloxacin','id','Fluoroquinolone','drug'],
+['levofloxacin','id','Fluoroquinolone','drug'],['doxycycline','id','Tetracycline','drug'],
+['lymecycline','id','Tetracycline','drug'],['minocycline','id','Tetracycline','drug'],
+['azithromycin','id','Macrolide','drug'],['clarithromycin','id','Macrolide','drug'],
+['erythromycin','id','Macrolide','drug'],['metronidazole','id','Nitroimidazole','drug'],
+['trimethoprim','id','Antifolate Antibiotic','drug'],['nitrofurantoin','id','Nitrofuran Antibiotic','drug'],
+['rifampicin','id','Rifamycin','drug'],['isoniazid','id','Antituberculous','drug'],
+['mupirocin','id','Topical Antibiotic','drug'],['chloramphenicol','id','Antibiotic','drug'],
+// Antifungals & Antivirals
+['fluconazole','id','Azole Antifungal','drug'],['itraconazole','id','Azole Antifungal','drug'],
+['terbinafine','id','Allylamine Antifungal','drug'],['nystatin','id','Polyene Antifungal','drug'],
+['clotrimazole','id','Azole Antifungal','drug'],['aciclovir','id','Antiviral','drug'],
+['valaciclovir','id','Antiviral','drug'],['oseltamivir','id','Neuraminidase Inhibitor','drug'],
+['mebendazole','id','Anthelmintic','drug'],['permethrin','id','Ectoparasiticide','drug'],
+['dolutegravir','id','Integrase Inhibitor','drug'],['tenofovir','id','Nucleotide RTI','drug'],
+['emtricitabine','id','Nucleoside RTI','drug'],['lamivudine','id','Nucleoside RTI','drug'],
+['efavirenz','id','Non-Nucleoside RTI','drug'],
+// Urology & Ophthalmology
+['tamsulosin','uro','Alpha-1 Blocker','drug'],['finasteride','uro','5-Alpha Reductase Inhibitor','drug'],
+['dutasteride','uro','5-Alpha Reductase Inhibitor','drug'],['sildenafil','uro','PDE-5 Inhibitor','drug'],
+['tadalafil','uro','PDE-5 Inhibitor','drug'],['oxybutynin','uro','Anticholinergic','drug'],
+['solifenacin','uro','Anticholinergic','drug'],['mirabegron','uro','Beta-3 Agonist','drug'],
+['desmopressin','uro','ADH Analogue','drug'],['latanoprost','uro','Prostaglandin Analogue','drug'],
+['dorzolamide','uro','Carbonic Anhydrase Inhibitor','drug'],['bimatoprost','uro','Prostaglandin Analogue','drug'],
+['brimonidine','uro','Alpha-2 Agonist','drug'],['travoprost','uro','Prostaglandin Analogue','drug'],
+['acetazolamide','uro','Carbonic Anhydrase Inhibitor','drug'],
+// Allergy
+['cetirizine','allergy','2nd-Generation Antihistamine','drug'],['loratadine','allergy','2nd-Generation Antihistamine','drug'],
+['fexofenadine','allergy','2nd-Generation Antihistamine','drug'],['chlorphenamine','allergy','1st-Generation Antihistamine','drug'],
+['promethazine','allergy','1st-Generation Antihistamine','drug'],['adrenaline','allergy','Sympathomimetic','drug'],
+// Dermatology
+['betamethasone','derm','Topical Corticosteroid','drug'],['clobetasol','derm','Topical Corticosteroid','drug'],
+['mometasone','derm','Topical Corticosteroid','drug'],['calcipotriol','derm','Vitamin D Analogue','drug'],
+['isotretinoin','derm','Retinoid','drug'],['adapalene','derm','Retinoid','drug'],
+['pimecrolimus','derm','Topical Calcineurin Inhibitor','drug'],['tretinoin','derm','Retinoid','drug'],
+['ivermectin','derm','Topical Antiparasitic','drug'],
+// Reproductive & HRT
+['norethisterone','repro','Progestogen','drug'],['levonorgestrel','repro','Progestogen','drug'],
+['desogestrel','repro','Progestogen','drug'],['testosterone','repro','Androgen','drug'],
+['estradiol','repro','Oestrogen','drug'],['tibolone','repro','HRT','drug'],
+['ulipristal','repro','Progesterone Receptor Modulator','drug'],['cabergoline','repro','Dopamine Agonist','drug'],
+['goserelin','repro','GnRH Agonist','drug'],['leuprorelin','repro','GnRH Agonist','drug'],
+['mifepristone','repro','Antiprogestogen','drug'],['misoprostol','repro','Prostaglandin','drug'],
+['clomifene','repro','Oestrogen Receptor Modulator','drug'],
+// Haematology
+['enoxaparin','haem','Low Molecular Weight Heparin','drug'],['heparin','haem','Anticoagulant','drug'],
+['tranexamic','haem','Antifibrinolytic','drug'],['darbepoetin','haem','Erythropoiesis Stimulant','drug'],
+['filgrastim','haem','G-CSF','drug'],['cyanocobalamin','haem','Vitamin B12','drug'],
+// Immunology
+['ciclosporin','immuno','Calcineurin Inhibitor','drug'],['tacrolimus','immuno','Calcineurin Inhibitor','drug'],
+['mycophenolate','immuno','Immunosuppressant','drug'],['sirolimus','immuno','mTOR Inhibitor','drug'],
+['everolimus','immuno','mTOR Inhibitor','drug'],['hydroxychloroquine','immuno','DMARD','drug'],
+
+// CONDITIONS
+['hypertension','cv','Cardiovascular Disease','cond'],['hypotension','cv','Cardiovascular Disease','cond'],
+['angina','cv','Ischaemic Heart Disease','cond'],['arrhythmia','cv','Cardiac Rhythm Disorder','cond'],
+['tachycardia','cv','Cardiac Rhythm Disorder','cond'],['bradycardia','cv','Cardiac Rhythm Disorder','cond'],
+['fibrillation','cv','Cardiac Rhythm Disorder','cond'],['thrombosis','cv','Thromboembolic Disease','cond'],
+['embolism','cv','Thromboembolic Disease','cond'],['infarction','cv','Ischaemic Event','cond'],
+['pericarditis','cv','Inflammatory Heart Disease','cond'],['myocarditis','cv','Inflammatory Heart Disease','cond'],
+['endocarditis','cv','Infective Heart Disease','cond'],['vasculitis','cv','Inflammatory Vascular Disease','cond'],
+['claudication','cv','Peripheral Vascular Disease','cond'],['aneurysm','cv','Vascular Structural Disease','cond'],
+['cardiomyopathy','cv','Heart Muscle Disease','cond'],['phlebitis','cv','Vascular Inflammation','cond'],
+['asthma','resp','Obstructive Airway Disease','cond'],['pneumonia','resp','Lower Respiratory Infection','cond'],
+['bronchitis','resp','Airway Inflammation','cond'],['pleuritis','resp','Pleural Disease','cond'],
+['pneumothorax','resp','Pleural Disease','cond'],['haemothorax','resp','Pleural Disease','cond'],
+['atelectasis','resp','Lung Collapse','cond'],['sarcoidosis','resp','Granulomatous Disease','cond'],
+['silicosis','resp','Occupational Lung Disease','cond'],['asbestosis','resp','Occupational Lung Disease','cond'],
+['haemoptysis','resp','Respiratory Sign','cond'],['empyema','resp','Pleural Infection','cond'],
+['emphysema','resp','Obstructive Lung Disease','cond'],['bronchiectasis','resp','Bronchial Disorder','cond'],
+['mesothelioma','resp','Pleural Malignancy','cond'],['aspergillosis','resp','Fungal Infection','cond'],
+['laryngitis','resp','Upper Airway Inflammation','cond'],['rhinitis','resp','Nasal Inflammation','cond'],
+['mucoviscidosis','resp','Genetic Disorder','cond'],
+['epilepsy','cns','Neurological Disorder','cond'],['migraine','cns','Headache Disorder','cond'],
+['dementia','cns','Neurodegenerative Disease','cond'],['depression','cns','Mood Disorder','cond'],
+['schizophrenia','cns','Psychotic Disorder','cond'],['meningitis','cns','CNS Infection','cond'],
+['encephalitis','cns','CNS Infection','cond'],['parkinsonism','cns','Movement Disorder','cond'],
+['neuropathy','cns','Peripheral Nerve Disease','cond'],['vertigo','cns','Vestibular Disorder','cond'],
+['syncope','cns','Transient LOC','cond'],['insomnia','cns','Sleep Disorder','cond'],
+['tinnitus','cns','Auditory Symptom','cond'],['paraesthesia','cns','Sensory Symptom','cond'],
+['neuralgia','cns','Nerve Disorder','cond'],['hydrocephalus','cns','CSF Disorder','cond'],
+['narcolepsy','cns','Sleep Disorder','cond'],['torticollis','cns','Movement Disorder','cond'],
+['dystonia','cns','Movement Disorder','cond'],['sciatica','cns','Nerve Compression','cond'],
+['uveitis','cns','Ocular Inflammation','cond'],['keratitis','cns','Corneal Inflammation','cond'],
+['blepharitis','cns','Eyelid Inflammation','cond'],['strabismus','cns','Ocular Misalignment','cond'],
+['amblyopia','cns','Visual Disorder','cond'],['retinopathy','cns','Retinal Disease','cond'],
+['otosclerosis','cns','Ear Disorder','cond'],['labyrinthitis','cns','Inner Ear Disorder','cond'],
+['mastoiditis','cns','Ear Infection','cond'],['agoraphobia','cns','Anxiety Disorder','cond'],
+['claustrophobia','cns','Anxiety Disorder','cond'],['bulimia','cns','Eating Disorder','cond'],
+['anorexia','cns','Eating Disorder','cond'],
+['gastritis','gi','Upper GI Inflammation','cond'],['hepatitis','gi','Liver Inflammation','cond'],
+['cirrhosis','gi','Chronic Liver Disease','cond'],['colitis','gi','Lower GI Inflammation','cond'],
+['peritonitis','gi','Abdominal Emergency','cond'],['appendicitis','gi','Abdominal Emergency','cond'],
+['cholecystitis','gi','Gallbladder Disease','cond'],['pancreatitis','gi','Pancreatic Inflammation','cond'],
+['cholangitis','gi','Biliary Tract Infection','cond'],['haematemesis','gi','Upper GI Bleeding','cond'],
+['haemorrhoids','gi','Anorectal Disease','cond'],['melaena','gi','GI Bleeding Sign','cond'],
+['diverticulitis','gi','Bowel Disorder','cond'],['oesophagitis','gi','Oesophageal Disorder','cond'],
+['proctitis','gi','Rectal Inflammation','cond'],['cholestasis','gi','Biliary Disorder','cond'],
+['achalasia','gi','Oesophageal Disorder','cond'],
+['diabetes','endo','Metabolic Disorder','cond'],['hypothyroidism','endo','Thyroid Disorder','cond'],
+['hypoglycaemia','endo','Metabolic Emergency','cond'],['hyperglycaemia','endo','Metabolic Disorder','cond'],
+['hypercalcaemia','endo','Electrolyte Disorder','cond'],['hypocalcaemia','endo','Electrolyte Disorder','cond'],
+['hyponatraemia','endo','Electrolyte Disorder','cond'],['hyperkalaemia','endo','Electrolyte Disorder','cond'],
+['hypokalaemia','endo','Electrolyte Disorder','cond'],['thyroiditis','endo','Thyroid Disorder','cond'],
+['galactosaemia','endo','Metabolic Disorder','cond'],
+['osteoporosis','msk','Metabolic Bone Disease','cond'],['osteoarthritis','msk','Degenerative Joint Disease','cond'],
+['fibromyalgia','msk','Chronic Pain Syndrome','cond'],['bursitis','msk','Joint Inflammation','cond'],
+['tendinitis','msk','Tendon Inflammation','cond'],['fasciitis','msk','Connective Tissue Inflammation','cond'],
+['spondylitis','msk','Spinal Inflammation','cond'],['spondylosis','msk','Spinal Degeneration','cond'],
+['scoliosis','msk','Spinal Deformity','cond'],['kyphosis','msk','Spinal Deformity','cond'],
+['lordosis','msk','Spinal Deformity','cond'],['tenosynovitis','msk','Tendon Sheath Inflammation','cond'],
+['polymyalgia','msk','Inflammatory Condition','cond'],['myasthenia','msk','Neuromuscular Disorder','cond'],
+['polymyositis','msk','Muscle Inflammation','cond'],['osteosarcoma','msk','Bone Malignancy','cond'],
+['chondrosarcoma','msk','Cartilage Malignancy','cond'],['achondroplasia','msk','Skeletal Dysplasia','cond'],
+['nephritis','uro','Renal Inflammation','cond'],['pyelonephritis','uro','Upper UTI','cond'],
+['cystitis','uro','Lower UTI','cond'],['urolithiasis','uro','Urinary Stone Disease','cond'],
+['haematuria','uro','Urinary Sign','cond'],['proteinuria','uro','Renal Sign','cond'],
+['hydronephrosis','uro','Renal Structural Disease','cond'],['glaucoma','uro','Raised Intraocular Pressure','cond'],
+['prostatitis','uro','Prostate Inflammation','cond'],['nephropathy','uro','Kidney Disease','cond'],
+['psoriasis','derm','Inflammatory Skin Disease','cond'],['eczema','derm','Inflammatory Skin Disease','cond'],
+['dermatitis','derm','Inflammatory Skin Disease','cond'],['cellulitis','derm','Skin Infection','cond'],
+['urticaria','derm','Allergic Skin Reaction','cond'],['melanoma','derm','Skin Cancer','cond'],
+['impetigo','derm','Bacterial Skin Infection','cond'],['erysipelas','derm','Skin Infection','cond'],
+['vitiligo','derm','Pigmentation Disorder','cond'],['rosacea','derm','Inflammatory Skin Condition','cond'],
+['ichthyosis','derm','Scaling Skin Disorder','cond'],['erythroderma','derm','Skin Inflammation','cond'],
+['sepsis','id','Life-Threatening Infection','cond'],['tuberculosis','id','Mycobacterial Infection','cond'],
+['malaria','id','Parasitic Infection','cond'],['syphilis','id','Sexually Transmitted Infection','cond'],
+['gonorrhoea','id','Sexually Transmitted Infection','cond'],['chlamydia','id','Sexually Transmitted Infection','cond'],
+['pertussis','id','Respiratory Infection','cond'],['diphtheria','id','Respiratory Infection','cond'],
+['tetanus','id','Toxin-Mediated Infection','cond'],['candidiasis','id','Fungal Infection','cond'],
+['sinusitis','id','Upper Respiratory Infection','cond'],['pharyngitis','id','Upper Respiratory Infection','cond'],
+['tonsillitis','id','Upper Respiratory Infection','cond'],['conjunctivitis','id','Eye Infection','cond'],
+['typhoid','id','Bacterial Infection','cond'],['listeriosis','id','Foodborne Infection','cond'],
+['salmonellosis','id','Foodborne Infection','cond'],
+['anaphylaxis','allergy','Severe Allergic Reaction','cond'],['angioedema','allergy','Allergic Reaction','cond'],
+['anaemia','haem','Blood Disorder','cond'],['lymphoma','haem','Haematological Malignancy','cond'],
+['leukaemia','haem','Haematological Malignancy','cond'],['neutropenia','haem','Blood Cell Disorder','cond'],
+['polycythaemia','haem','Blood Cell Disorder','cond'],['myeloma','haem','Plasma Cell Malignancy','cond'],
+['thalassaemia','haem','Inherited Blood Disorder','cond'],['haemophilia','haem','Bleeding Disorder','cond'],
+['thrombophilia','haem','Clotting Disorder','cond'],
+['endometriosis','repro','Gynaecological Disease','cond'],['menopause','repro','Physiological Transition','cond'],
+['amenorrhoea','repro','Menstrual Disorder','cond'],['orchitis','repro','Testicular Inflammation','cond'],
+['epididymitis','repro','Epididymal Inflammation','cond'],['vaginismus','repro','Pelvic Floor Disorder','cond'],
+['carcinoma','onco','Epithelial Malignancy','cond'],['sarcoma','onco','Connective Tissue Malignancy','cond'],
+['glioma','onco','Brain Tumour','cond'],['meningioma','onco','Brain Tumour','cond'],
+['neuroblastoma','onco','Neural Crest Tumour','cond'],['retinoblastoma','onco','Eye Tumour','cond'],
+['nephroblastoma','onco','Kidney Tumour','cond'],
+['amyloidosis','immuno','Protein Deposition Disease','cond'],['scleroderma','immuno','Connective Tissue Disease','cond'],
+
+// ANATOMY
+['aorta','cv','Major Blood Vessel','anat'],['atrium','cv','Cardiac Chamber','anat'],
+['ventricle','cv','Cardiac Chamber','anat'],['pericardium','cv','Cardiac Covering','anat'],
+['myocardium','cv','Cardiac Muscle','anat'],['endocardium','cv','Cardiac Lining','anat'],
+['carotid','cv','Artery','anat'],['jugular','cv','Vein','anat'],
+['subclavian','cv','Artery','anat'],['saphenous','cv','Vein','anat'],
+['coronary','cv','Artery','anat'],['femoral','cv','Artery','anat'],
+['popliteal','cv','Artery','anat'],
+['trachea','resp','Airway','anat'],['bronchus','resp','Airway','anat'],
+['alveolus','resp','Gas Exchange Unit','anat'],['pleura','resp','Lung Covering','anat'],
+['diaphragm','resp','Respiratory Muscle','anat'],
+['oesophagus','gi','Upper GI Tract','anat'],['duodenum','gi','Small Intestine','anat'],
+['jejunum','gi','Small Intestine','anat'],['ileum','gi','Small Intestine','anat'],
+['caecum','gi','Large Intestine','anat'],['rectum','gi','Large Intestine','anat'],
+['appendix','gi','Vestigial Structure','anat'],['peritoneum','gi','Abdominal Lining','anat'],
+['mesentery','gi','Peritoneal Fold','anat'],['gallbladder','gi','Biliary System','anat'],
+['pancreas','gi','Exocrine Gland','anat'],['sphincter','gi','Smooth Muscle Ring','anat'],
+['parotid','gi','Salivary Gland','anat'],['mesenteric','gi','Artery','anat'],
+['thyroid','endo','Endocrine Gland','anat'],['parathyroid','endo','Endocrine Gland','anat'],
+['adrenal','endo','Endocrine Gland','anat'],['pituitary','endo','Master Endocrine Gland','anat'],
+['hypothalamus','endo','Neuroendocrine Region','anat'],['pineal','endo','Endocrine Gland','anat'],
+['cerebellum','cns','Brain Region','anat'],['cerebrum','cns','Brain Region','anat'],
+['hippocampus','cns','Brain Region','anat'],['thalamus','cns','Brain Region','anat'],
+['brainstem','cns','Brain Region','anat'],['medulla','cns','Brainstem Region','anat'],
+['cortex','cns','Brain Region','anat'],['synapse','cns','Neural Junction','anat'],
+['neuron','cns','Nerve Cell','anat'],['dendrite','cns','Neuronal Process','anat'],
+['myelin','cns','Nerve Sheath','anat'],['trigeminal','cns','Cranial Nerve','anat'],
+['sciatic','cns','Peripheral Nerve','anat'],['vagus','cns','Cranial Nerve','anat'],
+['phrenic','cns','Peripheral Nerve','anat'],['peroneal','cns','Peripheral Nerve','anat'],
+['malleus','cns','Ossicle','anat'],['tympanum','cns','Ear Structure','anat'],
+['retina','uro','Ocular Structure','anat'],['cornea','uro','Ocular Structure','anat'],
+['sclera','uro','Ocular Structure','anat'],['choroid','uro','Ocular Structure','anat'],
+['vitreous','uro','Ocular Structure','anat'],['cochlea','uro','Inner Ear Structure','anat'],
+['macula','uro','Retinal Structure','anat'],['nephron','uro','Kidney Functional Unit','anat'],
+['glomerulus','uro','Renal Filtration Unit','anat'],['ureter','uro','Urinary Tract','anat'],
+['urethra','uro','Urinary Tract','anat'],['prostate','uro','Male Reproductive Gland','anat'],
+['conjunctiva','cns','Ocular Structure','anat'],['lacrimal','cns','Ocular Structure','anat'],
+['uterus','repro','Female Reproductive Organ','anat'],['cervix','repro','Female Reproductive Organ','anat'],
+['ovary','repro','Female Reproductive Organ','anat'],['endometrium','repro','Uterine Lining','anat'],
+['placenta','repro','Gestational Organ','anat'],['testis','repro','Gonad','anat'],
+['epididymis','repro','Reproductive Structure','anat'],['fallopian','repro','Reproductive Structure','anat'],
+['myometrium','repro','Uterine Layer','anat'],
+['femur','msk','Long Bone','anat'],['tibia','msk','Long Bone','anat'],
+['fibula','msk','Long Bone','anat'],['patella','msk','Sesamoid Bone','anat'],
+['humerus','msk','Long Bone','anat'],['scapula','msk','Flat Bone','anat'],
+['sternum','msk','Flat Bone','anat'],['clavicle','msk','Long Bone','anat'],
+['vertebra','msk','Vertebral Bone','anat'],['mandible','msk','Facial Bone','anat'],
+['phalanx','msk','Short Bone','anat'],['meniscus','msk','Cartilaginous Structure','anat'],
+['ligament','msk','Connective Tissue','anat'],['tendon','msk','Connective Tissue','anat'],
+['cartilage','msk','Connective Tissue','anat'],['periosteum','msk','Bone Covering','anat'],
+['epiphysis','msk','Bone Region','anat'],['sacrum','msk','Vertebral Bone','anat'],
+['radius','msk','Long Bone','anat'],['metatarsal','msk','Foot Bone','anat'],
+['metacarpal','msk','Hand Bone','anat'],['calcaneus','msk','Foot Bone','anat'],
+['cranium','msk','Skull Bone','anat'],['maxilla','msk','Facial Bone','anat'],
+['zygomatic','msk','Facial Bone','anat'],['ethmoid','msk','Skull Bone','anat'],
+['sphenoid','msk','Skull Bone','anat'],['trapezius','msk','Skeletal Muscle','anat'],
+['deltoid','msk','Skeletal Muscle','anat'],['quadriceps','msk','Skeletal Muscle','anat'],
+['gastrocnemius','msk','Skeletal Muscle','anat'],['sartorius','msk','Skeletal Muscle','anat'],
+['masseter','msk','Skeletal Muscle','anat'],['gluteus','msk','Skeletal Muscle','anat'],
+['platelet','haem','Blood Cell','anat'],['lymphocyte','haem','White Blood Cell','anat'],
+['neutrophil','haem','White Blood Cell','anat'],['eosinophil','haem','White Blood Cell','anat'],
+['basophil','haem','White Blood Cell','anat'],['monocyte','haem','White Blood Cell','anat'],
+['macrophage','haem','Immune Cell','anat'],['haemoglobin','haem','Blood Protein','anat'],
+['albumin','haem','Plasma Protein','anat'],['fibrinogen','haem','Coagulation Protein','anat'],
+['epidermis','derm','Skin Layer','anat'],['dermis','derm','Skin Layer','anat'],
+['melanocyte','derm','Skin Cell','anat'],['keratin','derm','Structural Protein','anat'],
+['collagen','derm','Structural Protein','anat'],['elastin','derm','Structural Protein','anat'],
+['spleen','immuno','Lymphoid Organ','anat'],['thymus','immuno','Lymphoid Organ','anat'],
+
+// TERMINOLOGY
+['hypertension','cv','Cardiovascular term','term','Abnormally high blood pressure'],
+['tachycardia','cv','Cardiovascular term','term','Abnormally fast heart rate'],
+['bradycardia','cv','Cardiovascular term','term','Abnormally slow heart rate'],
+['palpitation','cv','Cardiovascular term','term','Awareness of one\'s own heartbeat'],
+['arrhythmia','cv','Cardiovascular term','term','Abnormal heart rhythm'],
+['fibrillation','cv','Cardiovascular term','term','Rapid disorganised electrical activity in the heart'],
+['atheroma','cv','Cardiovascular term','term','Fatty plaque deposited in artery walls'],
+['aneurysm','cv','Cardiovascular term','term','Abnormal bulge or ballooning in an artery wall'],
+['claudication','cv','Cardiovascular term','term','Leg pain on walking caused by reduced blood flow'],
+['ischaemia','cv','Cardiovascular term','term','Insufficient blood supply to a tissue or organ'],
+['infarction','cv','Cardiovascular term','term','Tissue death caused by a blocked blood supply'],
+['thrombosis','cv','Cardiovascular term','term','Formation of a clot inside a blood vessel'],
+['embolism','cv','Cardiovascular term','term','Blockage of a blood vessel by a travelling clot or debris'],
+['cardiomegaly','cv','Cardiovascular term','term','Abnormal enlargement of the heart'],
+['haemorrhage','cv','Cardiovascular term','term','Abnormally heavy or uncontrolled bleeding'],
+['tachypnoea','resp','Respiratory term','term','Abnormally fast breathing rate'],
+['bradypnoea','resp','Respiratory term','term','Abnormally slow breathing rate'],
+['apnoea','resp','Respiratory term','term','Temporary pause or cessation of breathing'],
+['orthopnoea','resp','Respiratory term','term','Breathlessness that worsens when lying flat'],
+['dyspnoea','resp','Respiratory term','term','Abnormal or distressing shortness of breath'],
+['haemoptysis','resp','Respiratory term','term','Coughing up blood from the respiratory tract'],
+['pneumothorax','resp','Respiratory term','term','Air trapped in the space around the lungs'],
+['haemothorax','resp','Respiratory term','term','Blood in the pleural cavity surrounding the lungs'],
+['atelectasis','resp','Respiratory term','term','Collapse of part or all of the lung'],
+['crepitation','resp','Respiratory term','term','Crackling or rattling sounds heard in the lungs'],
+['stridor','resp','Respiratory term','term','High-pitched breathing noise from airway narrowing'],
+['hypoxia','resp','Respiratory term','term','Abnormally low oxygen level in body tissues'],
+['hypoxaemia','resp','Respiratory term','term','Abnormally low oxygen level in the blood'],
+['hypercapnia','resp','Respiratory term','term','Excess carbon dioxide in the blood'],
+['syncope','cns','Neurological term','term','Sudden temporary loss of consciousness'],
+['aphasia','cns','Neurological term','term','Loss of ability to produce or understand speech'],
+['dysarthria','cns','Neurological term','term','Difficulty articulating words due to muscle weakness'],
+['dysphasia','cns','Neurological term','term','Impairment of speech or language comprehension'],
+['nystagmus','cns','Neurological term','term','Involuntary rhythmic eye movements'],
+['diplopia','cns','Neurological term','term','Seeing two images of a single object — double vision'],
+['photophobia','cns','Neurological term','term','Abnormal sensitivity or aversion to light'],
+['phonophobia','cns','Neurological term','term','Abnormal sensitivity or aversion to sound'],
+['paraesthesia','cns','Neurological term','term','Abnormal skin sensation such as tingling or pins and needles'],
+['hyperalgesia','cns','Neurological term','term','Increased sensitivity to painful stimuli'],
+['allodynia','cns','Neurological term','term','Pain caused by stimuli that are not normally painful'],
+['ataxia','cns','Neurological term','term','Impaired coordination of voluntary movement'],
+['vertigo','cns','Neurological term','term','False sensation of spinning or rotational movement'],
+['tinnitus','cns','Neurological term','term','Perception of noise or ringing in the ears'],
+['ptosis','cns','Neurological term','term','Drooping of the upper eyelid'],
+['miosis','cns','Neurological term','term','Constriction of the pupil of the eye'],
+['mydriasis','cns','Neurological term','term','Dilation of the pupil of the eye'],
+['anisocoria','cns','Neurological term','term','Unequal size of the pupils in each eye'],
+['papilloedema','cns','Neurological term','term','Swelling of the optic disc from raised intracranial pressure'],
+['scotoma','cns','Neurological term','term','Area of partial or complete blindness in the visual field'],
+['anaemia','haem','Haematological term','term','Reduced haemoglobin or red blood cell level'],
+['leukopenia','haem','Haematological term','term','Abnormally low white blood cell count'],
+['leukocytosis','haem','Haematological term','term','Abnormally high white blood cell count'],
+['polycythaemia','haem','Haematological term','term','Abnormally high red blood cell count'],
+['neutropenia','haem','Haematological term','term','Abnormally low level of neutrophils in the blood'],
+['eosinophilia','haem','Haematological term','term','Abnormally high number of eosinophils in the blood'],
+['lymphopenia','haem','Haematological term','term','Abnormally low level of lymphocytes in the blood'],
+['lymphocytosis','haem','Haematological term','term','Abnormally high level of lymphocytes in the blood'],
+['coagulopathy','haem','Haematological term','term','Disorder affecting the blood clotting mechanism'],
+['thrombocytosis','haem','Haematological term','term','Abnormally high platelet count in the blood'],
+['epistaxis','haem','Haematological term','term','Bleeding from the nose — a nosebleed'],
+['haematuria','uro','Renal term','term','Presence of blood in the urine'],
+['proteinuria','uro','Renal term','term','Abnormal presence of protein in the urine'],
+['glucosuria','uro','Renal term','term','Abnormal presence of glucose in the urine'],
+['bacteriuria','uro','Renal term','term','Presence of bacteria in the urine'],
+['polyuria','uro','Renal term','term','Production of abnormally large amounts of urine'],
+['oliguria','uro','Renal term','term','Abnormally low urine output'],
+['nocturia','uro','Renal term','term','Waking at night with the need to urinate'],
+['dysuria','uro','Renal term','term','Pain or discomfort when passing urine'],
+['diuresis','uro','Renal term','term','Increased or excessive production of urine'],
+['polydipsia','uro','Renal term','term','Excessive or abnormal thirst'],
+['dysphagia','gi','GI term','term','Difficulty or discomfort when swallowing'],
+['odynophagia','gi','GI term','term','Pain when swallowing'],
+['regurgitation','gi','GI term','term','Return of stomach contents back up into the mouth'],
+['dyspepsia','gi','GI term','term','Upper abdominal pain or discomfort after eating — indigestion'],
+['haematochezia','gi','GI term','term','Passage of fresh red blood in the stools'],
+['melaena','gi','GI term','term','Black tarry stools from upper gastrointestinal bleeding'],
+['steatorrhoea','gi','GI term','term','Fatty pale stools indicating fat malabsorption'],
+['borborygmi','gi','GI term','term','Audible rumbling sounds from gas moving in the bowel'],
+['tenesmus','gi','GI term','term','Constant feeling of needing to empty the bowels'],
+['hepatomegaly','gi','GI term','term','Abnormal enlargement of the liver'],
+['splenomegaly','gi','GI term','term','Abnormal enlargement of the spleen'],
+['ascites','gi','GI term','term','Accumulation of fluid in the abdominal cavity'],
+['polyphagia','endo','Endocrine term','term','Excessive hunger or abnormally increased appetite'],
+['hyperglycaemia','endo','Endocrine term','term','Abnormally high level of glucose in the blood'],
+['hypoglycaemia','endo','Endocrine term','term','Abnormally low level of glucose in the blood'],
+['dyslipidaemia','endo','Endocrine term','term','Abnormal levels of lipids in the blood'],
+['hypothyroidism','endo','Endocrine term','term','Underactive thyroid gland producing too little hormone'],
+['thyrotoxicosis','endo','Endocrine term','term','Excess thyroid hormone causing systemic symptoms'],
+['acromegaly','endo','Endocrine term','term','Excessive growth from too much growth hormone in adulthood'],
+['erythema','derm','Dermatological term','term','Redness of the skin from increased blood flow'],
+['urticaria','derm','Dermatological term','term','Itchy raised rash from allergic reaction — hives'],
+['pruritus','derm','Dermatological term','term','Abnormal sensation of itching in the skin'],
+['alopecia','derm','Dermatological term','term','Loss of hair from the scalp or body'],
+['cyanosis','derm','Dermatological term','term','Bluish discolouration of skin from low blood oxygen'],
+['jaundice','derm','Dermatological term','term','Yellowish discolouration of skin from raised bilirubin'],
+['diaphoresis','derm','Dermatological term','term','Excessive or profuse sweating'],
+['petechiae','derm','Dermatological term','term','Tiny flat red spots from bleeding under the skin'],
+['purpura','derm','Dermatological term','term','Purple skin discolouration from bleeding under the skin'],
+['ecchymosis','derm','Dermatological term','term','Bruise or discolouration from bleeding under the skin'],
+['xanthoma','derm','Dermatological term','term','Fatty deposit forming a yellowish lump under the skin'],
+['arthralgia','msk','Musculoskeletal term','term','Pain in one or more joints without inflammation'],
+['myalgia','msk','Musculoskeletal term','term','Pain in one or more muscles'],
+['myositis','msk','Musculoskeletal term','term','Inflammation of the muscle tissue'],
+['rhabdomyolysis','msk','Musculoskeletal term','term','Rapid breakdown of damaged muscle releasing proteins into the blood'],
+['osteoporosis','msk','Musculoskeletal term','term','Reduced bone mineral density increasing fracture risk'],
+['osteomalacia','msk','Musculoskeletal term','term','Softening of bones due to vitamin D or calcium deficiency'],
+['osteomyelitis','msk','Musculoskeletal term','term','Infection of the bone'],
+['dislocation','msk','Musculoskeletal term','term','Displacement of bones from their normal position at a joint'],
+['septicaemia','id','Infectious term','term','Life-threatening infection of the blood — blood poisoning'],
+['bacteraemia','id','Infectious term','term','Presence of bacteria circulating in the bloodstream'],
+['viraemia','id','Infectious term','term','Presence of virus particles in the bloodstream'],
+['pyrexia','id','Infectious term','term','Elevation of body temperature above normal — fever'],
+['hypothermia','id','Infectious term','term','Abnormally low body temperature'],
+['hyperthermia','id','Infectious term','term','Abnormally high body temperature'],
+['dysmenorrhoea','repro','Reproductive term','term','Painful menstrual periods'],
+['menorrhagia','repro','Reproductive term','term','Abnormally heavy or prolonged menstrual bleeding'],
+['amenorrhoea','repro','Reproductive term','term','Absence of menstrual periods'],
+['galactorrhoea','repro','Reproductive term','term','Inappropriate production of breast milk outside pregnancy'],
+['hyponatraemia','endo','Blood chemistry','term','Abnormally low sodium level in the blood'],
+['hypernatraemia','endo','Blood chemistry','term','Abnormally high sodium level in the blood'],
+['hypokalaemia','cv','Blood chemistry','term','Abnormally low potassium level in the blood'],
+['hyperkalaemia','cv','Blood chemistry','term','Abnormally high potassium level in the blood'],
+['hypocalcaemia','endo','Blood chemistry','term','Abnormally low calcium level in the blood'],
+['hypercalcaemia','endo','Blood chemistry','term','Abnormally high calcium level in the blood'],
+['acidosis','resp','Blood chemistry','term','Abnormally low pH in the blood or body fluids'],
+['alkalosis','resp','Blood chemistry','term','Abnormally high pH in the blood or body fluids'],
+
+// PROCEDURES
+['appendicectomy','gi','Abdominal Surgery','proc','Surgical removal of the appendix'],
+['gastrectomy','gi','Abdominal Surgery','proc','Surgical removal of all or part of the stomach'],
+['colectomy','gi','Abdominal Surgery','proc','Surgical removal of all or part of the colon'],
+['hepatectomy','gi','Abdominal Surgery','proc','Surgical removal of part or all of the liver'],
+['laparotomy','gi','Abdominal Surgery','proc','Surgical opening of the abdominal cavity'],
+['laparoscopy','gi','Minimally Invasive','proc','Keyhole surgery into the abdominal cavity'],
+['colonoscopy','gi','Endoscopy','proc','Camera examination of the entire large bowel'],
+['gastroscopy','gi','Endoscopy','proc','Camera examination of the stomach and upper gut'],
+['sigmoidoscopy','gi','Endoscopy','proc','Camera examination of the lower large bowel'],
+['paracentesis','gi','Diagnostic Procedure','proc','Needle drainage of fluid from the abdominal cavity'],
+['nephrectomy','uro','Urological Surgery','proc','Surgical removal of a kidney'],
+['cystectomy','uro','Urological Surgery','proc','Surgical removal of the bladder'],
+['prostatectomy','uro','Urological Surgery','proc','Surgical removal of the prostate gland'],
+['cystoscopy','uro','Endoscopy','proc','Camera examination of the inside of the bladder'],
+['ureteroscopy','uro','Endoscopy','proc','Camera examination of the ureter and kidney'],
+['lithotripsy','uro','Therapeutic Procedure','proc','Breaking up kidney or bladder stones using shock waves'],
+['dialysis','uro','Therapeutic Procedure','proc','Artificial filtering of waste products from the blood'],
+['haemodialysis','uro','Therapeutic Procedure','proc','Filtering blood through a machine to remove waste products'],
+['thyroidectomy','endo','Endocrine Surgery','proc','Surgical removal of the thyroid gland'],
+['adrenalectomy','endo','Endocrine Surgery','proc','Surgical removal of one or both adrenal glands'],
+['tonsillectomy','resp','ENT Surgery','proc','Surgical removal of the tonsils'],
+['adenoidectomy','resp','ENT Surgery','proc','Surgical removal of the adenoids'],
+['tracheostomy','resp','Airway Procedure','proc','Surgical creation of an opening in the trachea for breathing'],
+['laryngoscopy','resp','Endoscopy','proc','Camera examination of the voice box and throat'],
+['pneumonectomy','resp','Thoracic Surgery','proc','Surgical removal of an entire lung'],
+['lobectomy','resp','Thoracic Surgery','proc','Surgical removal of a lobe of the lung'],
+['thoracotomy','resp','Thoracic Surgery','proc','Surgical opening of the chest cavity'],
+['thoracoscopy','resp','Minimally Invasive','proc','Keyhole camera examination of the chest cavity'],
+['bronchoscopy','resp','Endoscopy','proc','Camera examination of the airways and lungs'],
+['thoracentesis','resp','Diagnostic Procedure','proc','Needle drainage of fluid from around the lungs'],
+['intubation','resp','Airway Procedure','proc','Passing a tube into the airway to maintain breathing'],
+['angioplasty','cv','Cardiac Procedure','proc','Widening of a narrowed or blocked artery using a balloon'],
+['cardioversion','cv','Cardiac Procedure','proc','Restoring normal heart rhythm using an electrical shock'],
+['defibrillation','cv','Cardiac Procedure','proc','Delivering an electric shock to reset a life-threatening heart rhythm'],
+['ablation','cv','Cardiac Procedure','proc','Destruction of abnormal heart tissue to treat arrhythmia'],
+['thrombolysis','cv','Therapeutic Procedure','proc','Breaking down a blood clot using drugs'],
+['embolization','cv','Interventional Procedure','proc','Blocking a blood vessel to cut off blood supply'],
+['stenting','cv','Cardiac Procedure','proc','Inserting a tube to keep a narrowed vessel open'],
+['cannulation','cv','Vascular Procedure','proc','Inserting a tube into a vein or artery'],
+['craniotomy','cns','Neurosurgery','proc','Surgical opening of the skull'],
+['laminectomy','cns','Neurosurgery','proc','Surgical removal of part of a vertebra to relieve nerve pressure'],
+['discectomy','cns','Neurosurgery','proc','Surgical removal of a damaged intervertebral disc'],
+['arthroscopy','msk','Orthopaedic Surgery','proc','Keyhole camera surgery to examine or treat a joint'],
+['arthrotomy','msk','Orthopaedic Surgery','proc','Surgical opening of a joint'],
+['osteotomy','msk','Orthopaedic Surgery','proc','Surgical cutting of a bone to correct its alignment'],
+['amputation','msk','Orthopaedic Surgery','proc','Surgical removal of a limb or part of a limb'],
+['fasciotomy','msk','Orthopaedic Surgery','proc','Surgical cutting of fascia to relieve pressure in a compartment'],
+['mastectomy','onco','Oncological Surgery','proc','Surgical removal of the breast'],
+['orchidectomy','onco','Oncological Surgery','proc','Surgical removal of one or both testes'],
+['radiotherapy','onco','Oncological Treatment','proc','Using radiation beams to destroy cancer cells'],
+['immunotherapy','onco','Oncological Treatment','proc','Using the immune system to fight cancer or disease'],
+['biopsy','onco','Diagnostic Procedure','proc','Removal of a tissue sample for laboratory analysis'],
+['venesection','haem','Haematological Procedure','proc','Therapeutic removal of blood from a vein'],
+['phlebotomy','haem','Haematological Procedure','proc','Withdrawal of blood from a vein'],
+['plasmapheresis','haem','Haematological Procedure','proc','Separation and removal of plasma from the blood'],
+['hysterectomy','repro','Gynaecological Surgery','proc','Surgical removal of the uterus'],
+['hysteroscopy','repro','Endoscopy','proc','Camera examination of the inside of the uterus'],
+['amniocentesis','repro','Obstetric Procedure','proc','Needle sampling of amniotic fluid for prenatal testing'],
+['episiotomy','repro','Obstetric Procedure','proc','Surgical cut to widen the vaginal opening during childbirth'],
+['caesarean','repro','Obstetric Procedure','proc','Surgical delivery of a baby through the abdominal wall'],
+['debridement','derm','Wound Procedure','proc','Removal of dead or infected tissue from a wound'],
+['curettage','derm','Skin Procedure','proc','Scraping of tissue from a body cavity or skin surface'],
+['cauterisation','derm','Skin Procedure','proc','Burning tissue to stop bleeding or destroy abnormal cells'],
+['cryotherapy','derm','Skin Procedure','proc','Using extreme cold to destroy abnormal tissue'],
+['phototherapy','derm','Therapeutic Procedure','proc','Using controlled light to treat a skin or other condition'],
+['vitrectomy','cns','Ophthalmic Surgery','proc','Surgical removal of the vitreous gel from the eye'],
+['trabeculectomy','cns','Ophthalmic Surgery','proc','Creating a drainage channel to reduce eye pressure in glaucoma'],
+['keratoplasty','cns','Ophthalmic Surgery','proc','Surgical transplantation or reshaping of the cornea'],
+['splenectomy','haem','Abdominal Surgery','proc','Surgical removal of the spleen'],
+['circumcision','uro','Urological Procedure','proc','Surgical removal of the foreskin'],
+];
+
+const ALL_WORDS = RAW.map(r => ({
+  name: r[0], bodySystem: r[1], category: r[2], wordType: r[3], definition: r[4] || null
+}));
+const PLAYABLE = ALL_WORDS.filter(w => w.name.length >= 5 && w.name.length <= 14);
+
+// ============================================================
+// SEEDED SHUFFLE  (matches Swift SeededRNG + Array.shuffle(using:))
+// Swift shuffle: for i in 0..<(n-1) { j = random(in: i..<n); swap(i,j) }
+// ============================================================
+function seededShuffle(arr, seed) {
+  const a = [...arr];
+  let state = BigInt(seed);
+  const n = a.length;
+  for (let i = 0; i < n - 1; i++) {
+    const range = BigInt(n - i);
+    state = (state * 6364136223846793005n + 1442695040888963407n) & 0xFFFFFFFFFFFFFFFFn;
+    const j = i + Number(state % range);
+    if (i !== j) [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+const POOL = seededShuffle(PLAYABLE, 20261001);
+
+function getDailyWord() {
+  const now = new Date();
+  // Local midnight for correct date in user's timezone
+  const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const unixDays = Math.floor(midnight.getTime() / 86400000);
+  // Jan 1, 1970 = day 719163 in Gregorian era (matches Swift Calendar.ordinality)
+  const ordinal = unixDays + 719163;
+  return POOL[ordinal % POOL.length];
+}
+
+// ============================================================
+// GAME STATE
+// ============================================================
+const MAX_ROWS = 6;
+const CLUE1_AT = 2; // wrong guesses before auto-reveal clue 1
+const CLUE2_AT = 4; // wrong guesses before auto-reveal clue 2
+
+let word, rows, curRow, curInput, kbStates, clueStage, phase, gaveUp;
+
+function todayKey() {
+  const n = new Date();
+  return `med_${n.getFullYear()}-${n.getMonth()+1}-${n.getDate()}`;
+}
+
+function freshGame() {
+  word = getDailyWord();
+  rows = Array.from({length: MAX_ROWS}, () => ({
+    tiles: Array.from({length: word.name.length}, () => ({ch: '', s: 'empty'})),
+    submitted: false, penalty: false
+  }));
+  curRow = 0; curInput = ''; kbStates = {}; clueStage = 0; phase = 'playing'; gaveUp = false;
+}
+
+function saveGame() {
+  const d = {
+    name: word.name, curRow, phase, clueStage, gaveUp,
+    rows: rows.map(r => ({
+      chs: r.tiles.map(t => t.ch), ss: r.tiles.map(t => t.s),
+      submitted: r.submitted, penalty: r.penalty
+    })),
+    kb: {...kbStates}
+  };
+  try { localStorage.setItem(todayKey(), JSON.stringify(d)); } catch(e){}
+}
+
+function loadGame() {
+  let d; try { d = JSON.parse(localStorage.getItem(todayKey())); } catch(e){}
+  if (!d || d.name !== word.name) return false;
+  curRow = d.curRow; phase = d.phase; clueStage = d.clueStage; gaveUp = d.gaveUp;
+  kbStates = d.kb || {};
+  rows = d.rows.map(r => ({
+    tiles: r.chs.map((c,i) => ({ch: c, s: r.ss[i]})),
+    submitted: r.submitted, penalty: r.penalty
+  }));
+  return true;
+}
+
+// ============================================================
+// GAME LOGIC
+// ============================================================
+function addLetter(ch) {
+  if (phase !== 'playing') return;
+  if (curInput.length >= word.name.length) return;
+  curInput += ch.toLowerCase();
+  updateCurRow(); renderCurRow();
+}
+function delLetter() {
+  if (phase !== 'playing') return;
+  if (!curInput.length) return;
+  curInput = curInput.slice(0, -1);
+  updateCurRow(); renderCurRow();
+}
+function updateCurRow() {
+  if (curRow >= MAX_ROWS) return;
+  const r = rows[curRow];
+  for (let i = 0; i < word.name.length; i++) {
+    r.tiles[i] = {ch: i < curInput.length ? curInput[i] : '', s: i < curInput.length ? 'filled' : 'empty'};
+  }
+}
+
+function evaluate(guess, target) {
+  const res = Array(target.length).fill('absent');
+  const rem = {};
+  for (const c of target) rem[c] = (rem[c]||0)+1;
+  for (let i=0;i<target.length;i++) if (guess[i]===target[i]) { res[i]='correct'; rem[guess[i]]--; }
+  for (let i=0;i<target.length;i++) {
+    if (res[i]==='correct') continue;
+    if (rem[guess[i]]>0) { res[i]='present'; rem[guess[i]]--; }
+  }
+  return res;
+}
+
+function wrongCount() {
+  return rows.slice(0, curRow).filter(r => r.submitted && !r.tiles.every(t=>t.s==='correct')).length;
+}
+
+function autoReveal() {
+  const wc = wrongCount();
+  const prev = clueStage;
+  if (wc >= CLUE2_AT) clueStage = 2;
+  else if (wc >= CLUE1_AT) clueStage = 1;
+  if (clueStage !== prev) renderClues(true);
+}
+
+function submit() {
+  if (phase !== 'playing') return;
+  if (curInput.length !== word.name.length) { shakeCur(); showErr('Not enough letters'); return; }
+  const guess = curInput.toLowerCase();
+  const target = word.name.toLowerCase();
+  const res = evaluate(guess, target);
+  const r = rows[curRow];
+  for (let i=0;i<word.name.length;i++) r.tiles[i] = {ch: guess[i], s: res[i]};
+  r.submitted = true;
+  updateKb(guess, res);
+  flipRow(curRow, res);
+  const won = res.every(s=>s==='correct');
+  const delay = word.name.length * 100 + 550;
+  if (won) {
+    setTimeout(() => { phase='won'; renderAll(); saveGame(); setTimeout(showResult,300); }, delay);
+    return;
+  }
+  curRow++;
+  curInput = '';
+  autoReveal();
+  if (curRow >= MAX_ROWS) {
+    setTimeout(() => { phase='lost'; renderAll(); saveGame(); setTimeout(showResult,300); }, delay);
+  } else {
+    setTimeout(() => { renderAll(); saveGame(); }, delay);
+  }
+}
+
+function updateKb(guess, res) {
+  for (let i=0;i<guess.length;i++) {
+    const c=guess[i], ns=res[i], cs=kbStates[c]||'';
+    if (cs==='correct') continue;
+    if (ns==='correct') { kbStates[c]='correct'; continue; }
+    if (cs==='present') continue;
+    if (ns==='present') { kbStates[c]='present'; continue; }
+    kbStates[c]='absent';
+  }
+  renderKb();
+}
+
+function penaltyCount() {
+  const thr = clueStage===0 ? CLUE1_AT : CLUE2_AT;
+  return Math.max(0, thr - curRow);
+}
+function canReveal() {
+  return phase==='playing' && clueStage<2 && curRow<MAX_ROWS;
+}
+function revealLabel() {
+  const name = clueStage===0 ? 'Body System' : 'Category';
+  const p = penaltyCount();
+  return p>0 ? `Reveal ${name} Clue  (−${p} attempt${p!==1?'s':''})` : `Reveal ${name} Clue`;
+}
+
+function requestReveal(confirmed=false) {
+  if (!canReveal()) return;
+  const p = penaltyCount();
+  if (p>0 && !confirmed) { showConfirm(); return; }
+  const nextStage = clueStage+1;
+  if (p>0) {
+    curInput='';
+    for (let i=0;i<p && curRow+i<MAX_ROWS;i++) {
+      rows[curRow+i].tiles = rows[curRow+i].tiles.map(()=>({ch:'',s:'penalty'}));
+      rows[curRow+i].submitted=false; rows[curRow+i].penalty=true;
+    }
+    curRow = Math.min(curRow+p, MAX_ROWS);
+  }
+  clueStage = nextStage;
+  if (curRow>=MAX_ROWS) { phase='lost'; saveGame(); renderAll(); setTimeout(showResult,400); }
+  else { saveGame(); renderAll(); }
+  renderClues(true);
+}
+
+function giveUpGame() {
+  if (phase!=='playing') return;
+  gaveUp=true; clueStage=2; phase='lost';
+  saveGame(); renderAll(); setTimeout(showResult,300);
+}
+
+// ============================================================
+// RENDERING
+// ============================================================
+function tileSize() {
+  const len = word.name.length;
+  const avail = Math.min(window.innerWidth - 28, 468);
+  return Math.max(30, Math.min(Math.floor((avail - (len-1)*5) / len), 62));
+}
+
+function renderAll() {
+  renderGrid(); renderKb(); renderClues(); renderRevealBtn(); renderGiveUp();
+}
+
+function renderGrid() {
+  const el = document.getElementById('grid');
+  const ts = tileSize();
+  document.documentElement.style.setProperty('--ts', ts+'px');
+  el.innerHTML = '';
+  for (let i=0;i<MAX_ROWS;i++) {
+    const rEl = document.createElement('div');
+    rEl.className='grid-row'; rEl.dataset.row=i;
+    const r = rows[i];
+    for (let j=0;j<word.name.length;j++) {
+      const t = document.createElement('div');
+      t.className='tile';
+      if (r.penalty) { t.dataset.s='penalty'; t.textContent='–'; }
+      else { t.dataset.s=r.tiles[j].s; t.textContent=r.tiles[j].ch.toUpperCase(); }
+      rEl.appendChild(t);
+    }
+    el.appendChild(rEl);
+  }
+  document.getElementById('word-hint').textContent = `${word.name.length} letters`;
+}
+
+function renderCurRow() {
+  const rEl = document.querySelector(`[data-row="${curRow}"]`);
+  if (!rEl) return;
+  const r = rows[curRow];
+  rEl.querySelectorAll('.tile').forEach((t,j) => {
+    t.dataset.s = r.tiles[j].s;
+    t.textContent = r.tiles[j].ch.toUpperCase();
+  });
+}
+
+function flipRow(rowIdx) {
+  const rEl = document.querySelector(`[data-row="${rowIdx}"]`);
+  if (!rEl) return;
+  const r = rows[rowIdx];
+  rEl.querySelectorAll('.tile').forEach((t,j) => {
+    t.dataset.s = r.tiles[j].s;
+    t.textContent = r.tiles[j].ch.toUpperCase();
+    t.className = `tile f${j}`;
+  });
+  // After flip, remove animation classes
+  setTimeout(() => {
+    rEl.querySelectorAll('.tile').forEach(t => t.className='tile');
+  }, word.name.length * 100 + 550);
+}
+
+function renderKb() {
+  const el = document.getElementById('keyboard');
+  const rows_kb = [
+    'qwertyuiop'.split(''),
+    'asdfghjkl'.split(''),
+    ['↵','z','x','c','v','b','n','m','⌫']
+  ];
+  el.innerHTML='';
+  rows_kb.forEach(row => {
+    const rEl=document.createElement('div'); rEl.className='kb-row';
+    row.forEach(k => {
+      const btn=document.createElement('button'); btn.className='key';
+      btn.textContent=k;
+      if (k==='↵'||k==='⌫') btn.classList.add('wide');
+      const ch=k.toLowerCase();
+      if (kbStates[ch]) btn.dataset.s=kbStates[ch];
+      btn.addEventListener('click',()=>{
+        if (k==='↵') submit();
+        else if (k==='⌫') delLetter();
+        else addLetter(k);
+      });
+      rEl.appendChild(btn);
+    });
+    el.appendChild(rEl);
+  });
+}
+
+function renderClues(animate=false) {
+  const el = document.getElementById('clue-area');
+  el.innerHTML='';
+  const isTP = word.wordType==='term'||word.wordType==='proc';
+  if (isTP && word.definition) {
+    el.appendChild(clueCard('def', WT[word.wordType].emoji, `${WT[word.wordType].label} definition`, word.definition, false));
+  }
+  if (clueStage>=1) {
+    const bs=BS[word.bodySystem];
+    el.appendChild(clueCard('', bs.emoji, 'Body System', bs.name, animate && clueStage===1));
+  }
+  if (clueStage>=2) {
+    const wt=WT[word.wordType];
+    el.appendChild(clueCard('', wt.emoji, wt.catLabel, word.category, animate && clueStage===2));
+  }
+}
+
+function clueCard(extra, emoji, label, value, anim) {
+  const d=document.createElement('div');
+  d.className='clue-card'+(extra?' '+extra:'');
+  if (anim) d.style.animation='fadeSlide .5s ease';
+  d.innerHTML=`<span class="clue-emoji">${emoji}</span><div class="clue-content"><div class="clue-label">${label}</div><div class="clue-value">${value}</div></div>`;
+  return d;
+}
+
+function renderRevealBtn() {
+  const el=document.getElementById('reveal-area');
+  el.innerHTML='';
+  if (!canReveal()) return;
+  const btn=document.createElement('button'); btn.className='reveal-btn';
+  btn.textContent=revealLabel();
+  btn.addEventListener('click',()=>requestReveal(false));
+  el.appendChild(btn);
+}
+
+function renderGiveUp() {
+  const btn=document.getElementById('giveup-btn');
+  btn.style.display=phase==='playing'?'inline-block':'none';
+}
+
+// ============================================================
+// RESULT MODAL
+// ============================================================
+let timerInterval=null;
+
+function showResult() {
+  const isWin=phase==='won';
+  const attempts=curRow+(isWin?1:0);
+  const scoreStr=isWin?`${curRow+1}/6`:'X/6';
+
+  let emojiGrid='';
+  for (let i=0;i<MAX_ROWS;i++) {
+    const r=rows[i];
+    if (!r.submitted && !r.penalty) continue;
+    if (r.penalty) { emojiGrid+='⬜'.repeat(word.name.length)+'\n'; continue; }
+    for (const t of r.tiles) {
+      emojiGrid += t.s==='correct'?'🟩':t.s==='present'?'🟨':'⬛';
+    }
+    emojiGrid+='\n';
+  }
+
+  const bs=BS[word.bodySystem]; const wt=WT[word.wordType];
+  const statusEmoji=isWin?'🎉':gaveUp?'🏳️':'💔';
+  const statusText=isWin?`Solved in ${curRow+1} attempt${curRow+1!==1?'s':''}!`:gaveUp?'Better luck tomorrow':'So close!';
+
+  document.getElementById('result-content').innerHTML=`
+    <div class="res-word">
+      <div class="res-word-name">${word.name.toUpperCase()}</div>
+      ${word.definition?`<div class="res-word-def">${word.definition}</div>`:''}
+    </div>
+    <div class="res-status">
+      <div class="res-emoji">${statusEmoji}</div>
+      <div class="res-text">${statusText}</div>
+    </div>
+    <div class="res-clues">
+      <div class="clue-card"><span class="clue-emoji">${bs.emoji}</span><div class="clue-content"><div class="clue-label">Body System</div><div class="clue-value">${bs.name}</div></div></div>
+      <div class="clue-card"><span class="clue-emoji">${wt.emoji}</span><div class="clue-content"><div class="clue-label">${wt.catLabel}</div><div class="clue-value">${word.category}</div></div></div>
+    </div>
+    <div class="res-grid">${emojiGrid.trim()}</div>
+    <div class="timer-wrap">
+      <div class="timer-label">Next word in</div>
+      <div class="timer-val" id="res-timer">--:--:--</div>
+    </div>
+    <div class="res-actions">
+      <button class="btn-primary" onclick="shareResult('${scoreStr}',\`${emojiGrid.trim()}\`)">Share Result 📋</button>
+      <a class="btn-secondary" href="https://apps.apple.com/gb/app/medicinal/id6744990571" target="_blank">Get the iOS App 📱</a>
+    </div>
+  `;
+
+  document.getElementById('result-modal').classList.add('open');
+  updateTimer();
+  if (timerInterval) clearInterval(timerInterval);
+  timerInterval = setInterval(updateTimer, 1000);
+}
+
+function updateTimer() {
+  const el=document.getElementById('res-timer');
+  if (!el) { clearInterval(timerInterval); return; }
+  const now=new Date();
+  const tom=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
+  const ms=tom-now;
+  if (ms<=0) { el.textContent='00:00:00'; return; }
+  const h=Math.floor(ms/3600000), m=Math.floor((ms%3600000)/60000), s=Math.floor((ms%60000)/1000);
+  el.textContent=`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+function shareResult(score, grid) {
+  const text=`Medicinal ${score} 🏥\n\n${grid}\n\nmedicinal.lastpost.app`;
+  if (navigator.share) {
+    navigator.share({text}).catch(()=>copyText(text));
+  } else copyText(text);
+}
+function copyText(t) {
+  navigator.clipboard.writeText(t).then(()=>toast()).catch(()=>{
+    const ta=document.createElement('textarea'); ta.value=t;
+    ta.style.cssText='position:fixed;opacity:0;'; document.body.appendChild(ta);
+    ta.select(); document.execCommand('copy'); document.body.removeChild(ta); toast();
+  });
+}
+function toast() {
+  const el=document.getElementById('toast');
+  el.classList.add('show'); setTimeout(()=>el.classList.remove('show'),2000);
+}
+function closeBackdrop(id) { document.getElementById(id).classList.remove('open'); }
+
+// ============================================================
+// CONFIRM DIALOG
+// ============================================================
+function showConfirm() {
+  const p=penaltyCount(); const name=clueStage===0?'Body System':'Category';
+  document.getElementById('confirm-title').textContent=`Reveal ${name} Clue?`;
+  document.getElementById('confirm-msg').textContent=`This will skip ${p} row${p!==1?'s':''}, costing ${p} attempt${p!==1?'s':''}.`;
+  document.getElementById('confirm-ok').onclick=()=>{
+    document.getElementById('confirm-dlg').classList.remove('open');
+    requestReveal(true);
+  };
+  document.getElementById('confirm-dlg').classList.add('open');
+}
+
+// ============================================================
+// ERROR & SHAKE
+// ============================================================
+let errTimer=null;
+function showErr(msg) {
+  const el=document.getElementById('error-msg');
+  el.textContent=msg; el.classList.add('vis');
+  if (errTimer) clearTimeout(errTimer);
+  errTimer=setTimeout(()=>el.classList.remove('vis'),1800);
+}
+function shakeCur() {
+  const rEl=document.querySelector(`[data-row="${curRow}"]`);
+  if (!rEl) return;
+  rEl.classList.remove('shake'); void rEl.offsetWidth; rEl.classList.add('shake');
+}
+
+// ============================================================
+// EVENTS
+// ============================================================
+document.addEventListener('keydown', e => {
+  if (phase!=='playing') return;
+  if (e.ctrlKey||e.metaKey||e.altKey) return;
+  if (e.key==='Enter') submit();
+  else if (e.key==='Backspace') delLetter();
+  else if (/^[a-zA-Z]$/.test(e.key)) addLetter(e.key);
+});
+document.getElementById('result-modal').addEventListener('click', function(e){
+  if (e.target===this) closeBackdrop('result-modal');
+});
+document.getElementById('htp-modal').addEventListener('click', function(e){
+  if (e.target===this) closeBackdrop('htp-modal');
+});
+document.getElementById('help-btn').addEventListener('click',()=>{
+  document.getElementById('htp-modal').classList.add('open');
+});
+document.getElementById('stats-btn').addEventListener('click',()=>{
+  if (phase!=='playing') showResult();
+});
+document.getElementById('giveup-btn').addEventListener('click',()=>{
+  if (confirm('Give up and reveal the answer?')) giveUpGame();
+});
+
+// ============================================================
+// INIT
+// ============================================================
+function init() {
+  freshGame();
+  if (!loadGame()) { renderAll(); return; }
+  renderAll();
+  if (phase!=='playing') setTimeout(()=>showResult(),600);
+}
+
+init();
+</script>
+</body>
+</html>
