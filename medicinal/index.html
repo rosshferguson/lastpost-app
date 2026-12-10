@@ -1619,10 +1619,11 @@ function updateTimer() {
 }
 
 function shareResult(score, grid) {
-  const text=`Medicinal ${score} 🏥\n\n${grid}\n\nmedicinal.lastpost.app`;
+  const url='https://rosshferguson.github.io/lastpost-app/medicinal/';
+  const text=`Medicinal ${score} 🏥\nThe medical word game\n\n${grid}\n\nPlay now 👇`;
   if (navigator.share) {
-    navigator.share({text}).catch(()=>copyText(text));
-  } else copyText(text);
+    navigator.share({text, url}).catch(()=>copyText(text+'\n'+url));
+  } else copyText(text+'\n'+url);
 }
 function copyText(t) {
   navigator.clipboard.writeText(t).then(()=>toast()).catch(()=>{
