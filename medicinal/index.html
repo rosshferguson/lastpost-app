@@ -60,7 +60,14 @@ main{
   border-radius:10px;padding:9px 13px;display:flex;align-items:center;gap:10px;
   animation:fadeSlide .3s ease;
 }
-.clue-card.def{background:var(--def-bg);border-color:var(--def-border);}
+.clue-card.def{background:rgba(124,58,237,.10);border-color:rgba(124,58,237,.35);align-items:flex-start;}
+.chip-row{display:flex;gap:10px;width:100%;}
+.chip{flex:1;background:#2a2a2c;border-radius:10px;padding:8px 6px;text-align:center;display:flex;flex-direction:column;gap:3px;border:1.5px solid transparent;}
+.chip.new{border-color:#538d4e;animation:fadeSlide .5s ease;}
+.chip-emoji{font-size:22px;line-height:1.2;}
+.chip-label{font-size:11px;color:var(--text-muted);}
+.chip-value{font-size:12px;font-weight:600;line-height:1.25;}
+.chip-unlock{font-size:11px;color:#555;}
 .clue-emoji{font-size:18px;flex-shrink:0;}
 .clue-content{flex:1;min-width:0;}
 .clue-label{font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px;}
@@ -1504,16 +1511,22 @@ function renderClues(animate=false) {
   el.innerHTML='';
   const isTP = word.wordType==='term'||word.wordType==='proc';
   if (isTP && word.definition) {
-    el.appendChild(clueCard('def', WT[word.wordType].emoji, `${WT[word.wordType].label} definition`, word.definition, false));
+    el.appendChild(clueCard('def', '📖', 'Definition', word.definition, false));
   }
-  if (clueStage>=1) {
-    const bs=BS[word.bodySystem];
-    el.appendChild(clueCard('', bs.emoji, 'Body System', bs.name, animate && clueStage===1));
-  }
-  if (clueStage>=2) {
-    const wt=WT[word.wordType];
-    el.appendChild(clueCard('', wt.emoji, wt.catLabel, word.category, animate && clueStage===2));
-  }
+  const bs=BS[word.bodySystem], wt=WT[word.wordType];
+  const row=document.createElement('div'); row.className='chip-row';
+  row.appendChild(chip(bs.emoji, 'Body System', bs.name, clueStage>=1, CLUE1_AT, animate && clueStage===1));
+  row.appendChild(chip(wt.emoji, wt.catLabel, word.category, clueStage>=2, CLUE2_AT, animate && clueStage===2));
+  el.appendChild(row);
+}
+
+function chip(emoji, label, value, unlocked, after, isNew) {
+  const d=document.createElement('div');
+  d.className='chip'+(unlocked?'':' locked')+(isNew?' new':'');
+  d.innerHTML = unlocked
+    ? `<span class="chip-emoji">${emoji}</span><div class="chip-label">${label}</div><div class="chip-value">${value}</div>`
+    : `<span class="chip-emoji">🔒</span><div class="chip-label">${label}</div><div class="chip-unlock">Unlocks after ${after} wrong</div>`;
+  return d;
 }
 
 function clueCard(extra, emoji, label, value, anim) {
