@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Self-employed tax calculator | Last Post</title>
+<meta name="description" content="A free UK Self Assessment calculator for sole traders, partners and LLP members. Choose Scotland, England, Wales or Northern Ireland and a tax year to see your tax bill, a monthly amount to set aside, and your January and July payments.">
+<link rel="icon" href="../icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--card:light-dark(#fff7f4,#2a201c);--ink:light-dark(#1a1817,#fbeee9);--soft:light-dark(#5c4f4a,#cdb9b1);--line:light-dark(#d9b5aa,#57443c);--teal:light-dark(#0d7680,#0a5a62);--claret:light-dark(#990f3d,#ff8fb0);--field:light-dark(#fff,#1c1512)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Libre Franklin",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0;font-weight:800}p{margin:0}a{color:inherit}
+[hidden]{display:none!important}
+input,select,button,summary{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--claret);outline-offset:2px}
+.hint{color:var(--soft);font-size:14px;line-height:1.4}
+
+/* NAV (Last Post) */
+nav{display:flex;align-items:center;justify-content:space-between;padding:14px 40px;position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:100}
+.nav-brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.nav-logo-icon{width:44px;height:44px;border-radius:11px;overflow:hidden;flex-shrink:0}
+.nav-logo-icon img{width:100%;height:100%;object-fit:cover;display:block}
+.nav-logo-text{font-size:1.2rem;font-weight:800;letter-spacing:-.02em}
+.nav-links{display:flex;gap:28px;align-items:center}
+.nav-links a{text-decoration:none;color:var(--soft);font-size:.93rem}
+.nav-links a:hover{color:var(--claret)}
+.nav-btn{display:inline-flex;align-items:center;min-height:40px;padding:0 20px;border-radius:50px;font-weight:600;font-size:.93rem;text-decoration:none;background:var(--teal);color:#fff!important}
+.nav-links a.nav-btn:hover{color:#fff}
+
+/* HERO */
+.hero{padding:44px 40px 0}
+.hero-inner{max-width:1120px;margin:0 auto;padding:0 max(0px,calc(4vw - 40px))}
+.hero-badge{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--soft);border-radius:50px;padding:4px 14px;font-size:.82rem;font-weight:600;letter-spacing:.04em;margin-bottom:16px}
+.hero-badge i{width:6px;height:6px;background:var(--teal);border-radius:50%;display:block}
+.hero h1{font-size:clamp(32px,5vw,46px);letter-spacing:-.02em}
+.hero p{margin-top:8px;max-width:60ch}
+
+.band{max-width:1120px;margin:auto;padding:28px max(4vw,16px)}
+
+/* LAYOUT */
+main{display:grid;gap:24px;grid-template-columns:minmax(0,1fr);align-items:start}
+@media(min-width:760px){main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}aside{position:sticky;top:88px}#mini{display:none!important}}
+
+/* FORM */
+form{background:var(--card);border-radius:6px;padding:clamp(16px,3vw,26px);display:grid;gap:18px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:14px}
+label.f{display:block;font-weight:600}label.f .hint{display:block;font-weight:400;margin:2px 0 0}
+label.f input,label.f select{display:block;width:100%;height:46px;margin-top:6px;border:1px solid var(--soft);border-radius:4px;background:var(--field);padding:0 12px;font-size:17px;font-weight:400}
+.m{position:relative;display:block}.m::before{content:"\00a3";position:absolute;left:12px;top:10px;font-weight:400;color:var(--soft)}
+label.f .m input{padding-left:28px}
+fieldset{border:0;margin:0;padding:18px 0 0;border-top:1px solid var(--line);display:grid;gap:14px}
+legend{padding:0;float:left;width:100%;font-weight:800;font-size:18px;margin-bottom:2px}legend+*{clear:both}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips label{display:inline-flex;cursor:pointer}
+.chips input{position:absolute;opacity:0;width:1px;height:1px}
+.chips span{min-height:44px;display:flex;align-items:center;padding:6px 14px;border:1px solid var(--soft);border-radius:22px;font-size:15px}
+.chips span::before{content:"+";margin-right:8px;font-weight:800}
+.chips input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips input:checked+span::before{content:"\2713"}
+.chips input:focus-visible+span{outline:3px solid var(--claret);outline-offset:2px}
+.tick{display:flex;gap:10px;align-items:center;min-height:44px}.tick input{width:22px;height:22px;flex:none;accent-color:var(--teal)}
+
+/* RESULT */
+aside{display:grid;gap:14px}
+.sum{background:var(--teal);color:#fff;border-radius:6px;padding:clamp(18px,3vw,28px)}
+.big{font-size:clamp(40px,7vw,60px);font-weight:800;line-height:1.05;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin:4px 0 2px;overflow-wrap:anywhere}
+dl{margin:16px 0 0;font-variant-numeric:tabular-nums}
+dl div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid #ffffff55}
+dt,dd{margin:0}dd{font-weight:600;white-space:nowrap;flex:none}
+.bar{display:flex;height:22px;border-radius:3px;overflow:hidden;margin-top:18px;background:#ffffff33}.bar i{display:block}
+.key{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:14px}
+.key b{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px}
+.box{background:var(--card);border-radius:6px;padding:18px clamp(16px,2vw,22px)}.box h2{font-size:19px;margin-bottom:8px}
+.box dl{margin:0}.box dl div{border-color:var(--line)}.box dl div:first-child{border:0}
+#warn p{background:var(--card);border:2px solid var(--claret);border-radius:6px;padding:10px 14px;font-size:15px;margin-bottom:8px}
+#warn:empty{display:none}
+#mini{position:sticky;bottom:0;background:var(--teal);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:12px max(4vw,16px);font-weight:800;font-size:18px;text-decoration:none}
+
+/* CALCULATION */
+details{background:var(--card);border-radius:6px}
+summary{cursor:pointer;min-height:56px;padding:14px clamp(16px,3vw,26px);font-weight:800;font-size:19px}
+details>div{padding:0 clamp(16px,3vw,26px) 22px}details h3{font-size:17px;margin:22px 0 6px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{text-align:left;padding:8px 8px 8px 0;border-top:1px solid var(--line);vertical-align:top}
+th{font-weight:600}tr>*:not(:first-child){text-align:right;white-space:nowrap;padding-right:0;padding-left:10px}tr.t td{font-weight:800}
+@media(max-width:600px){table{font-size:14px}}
+
+/* NOTES + FOOTER */
+.notes{padding-top:0}.notes .hint{max-width:75ch;margin-bottom:10px}
+footer{background:var(--teal);color:#ffffffb3;padding:40px}
+.footer-inner{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:18px}
+.footer-brand{display:flex;align-items:center;gap:10px}
+.footer-logo-icon{width:32px;height:32px;border-radius:8px;overflow:hidden;flex-shrink:0}
+.footer-logo-icon img{width:100%;height:100%;object-fit:cover;display:block}
+.footer-logo-text{font-size:1.1rem;font-weight:800;color:#fff}
+.footer-links{display:flex;gap:24px;flex-wrap:wrap;justify-content:center}
+.footer-links a{color:#ffffffb3;text-decoration:none;font-size:.88rem}.footer-links a:hover{color:#fff}
+.footer-copy{font-size:.8rem}
+
+@media(max-width:700px){nav{padding:12px 20px}.nav-links{gap:14px}.nav-links .hide-s{display:none}.hero{padding:32px 20px 0}footer{padding:32px 20px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="../">
+    <div class="nav-logo-icon"><img src="../icon.png" alt="Last Post"></div>
+    <span class="nav-logo-text">Last Post</span>
+  </a>
+  <div class="nav-links">
+    <a class="hide-s" href="../">Home</a>
+    <a class="hide-s" href="../privacy.html">Privacy</a>
+    <a class="nav-btn" href="https://apps.apple.com/app/id6794668376">Download</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge"><i></i>Free tool</div>
+    <h1>Self-employed tax calculator</h1>
+    <p>For sole traders, partners and LLP members anywhere in the UK. Choose your options, type your figures for the whole tax year, and the bill updates as you go.</p>
+  </div>
+</header>
+
+
+<main class="band">
+<form id="form" autocomplete="off">
+ <div class="two">
+  <label class="f">Where you live<select id="nation"><option value="S">Scotland</option><option value="E">England</option><option value="W">Wales</option><option value="N">Northern Ireland</option></select></label>
+  <label class="f">Tax year<select id="year"><option>2025/26</option><option selected>2026/27</option><option>2027/28</option></select></label>
+ </div>
+ <p class="hint" id="eg">Example figures are shown. Type over them, or <button type="button" id="clear" style="background:none;border:0;padding:8px 0;text-decoration:underline;font-weight:600;cursor:pointer">clear them all</button>.</p>
+ <div class="two">
+  <label class="f">Self-employed income<span class="m"><input id="se" inputmode="decimal" value="45,000"></span><span class="hint">Before expenses</span></label>
+  <label class="f" id="expL">Allowable expenses<span class="m"><input id="seX" inputmode="decimal" value="5,000"></span><span class="hint">Business costs you can claim</span></label>
+ </div>
+ <label class="tick"><input type="checkbox" id="ta"><span>Use the £1,000 trading allowance instead of expenses</span></label>
+
+ <fieldset><legend>Anything else to include?</legend>
+  <p class="hint">Pick only what applies to you. Each one opens its own boxes.</p>
+  <div class="chips" id="chips">
+   <label><input type="checkbox" id="o-llp"><span>Partnership or LLP</span></label>
+   <label><input type="checkbox" id="o-pen"><span>Paying into a pension</span></label>
+   <label><input type="checkbox" id="o-ret"><span>Getting a pension</span></label>
+   <label><input type="checkbox" id="o-sav"><span>Savings interest</span></label>
+   <label><input type="checkbox" id="o-wag"><span>Wages</span></label>
+   <label><input type="checkbox" id="o-ren"><span>Rental income</span></label>
+   <label><input type="checkbox" id="o-div"><span>Dividends</span></label>
+   <label><input type="checkbox" id="o-stu"><span>Student loan</span></label>
+   <label><input type="checkbox" id="o-chi"><span>Child Benefit</span></label>
+   <label><input type="checkbox" id="o-mar"><span>Marriage Allowance</span></label>
+   <label><input type="checkbox" id="o-gif"><span>Gift Aid</span></label>
+   <label><input type="checkbox" id="o-bli"><span>Blind Person's Allowance</span></label>
+   <label><input type="checkbox" id="o-age"><span>Over State Pension age</span></label>
+   <label><input type="checkbox" id="o-poa"><span>Already paid on account</span></label>
+  </div></fieldset>
+
+ <fieldset id="f-llp" hidden><legend>Partnership or LLP</legend><div class="two">
+  <label class="f">Your profit share<span class="m"><input id="llp" inputmode="decimal"></span><span class="hint">Your share of the profit, not what you drew out</span></label>
+  <label class="f">Expenses you paid yourself<span class="m"><input id="llpX" inputmode="decimal"></span><span class="hint">Leave out costs already taken off the firm's profit</span></label></div></fieldset>
+ <fieldset id="f-pen" hidden><legend>Paying into a pension</legend><div class="two">
+  <label class="f">Amount you paid<span class="m"><input id="pen" inputmode="decimal"></span><span class="hint">What left your bank account</span></label>
+  <label class="f">Type of pension<select id="penT"><option value="ras">Provider adds 20% tax relief</option><option value="claim">No tax relief added yet</option></select><span class="hint">Most personal pensions add 20%</span></label></div></fieldset>
+ <fieldset id="f-ret" hidden><legend>Getting a pension</legend><div class="two">
+  <label class="f">State Pension<span class="m"><input id="retS" inputmode="decimal"></span><span class="hint">Total for the year. It's taxable, but no tax is taken off first</span></label>
+  <label class="f">Private or workplace pension<span class="m"><input id="retP" inputmode="decimal"></span><span class="hint">Regular income before tax. Leave out any withdrawal you enter below</span></label>
+  <label class="f">Withdrawal from a pension pot<span class="m"><input id="retW" inputmode="decimal"></span><span class="hint">The whole amount, including any tax-free part</span></label>
+  <label class="f">How much of it was tax free?<select id="retF"><option value="q">25% of it</option><option value="all">All of it</option><option value="own">Another amount</option><option value="none">None of it</option></select><span class="hint" id="retH"></span></label>
+  <label class="f" id="retL" hidden>Tax-free amount<span class="m"><input id="retA" inputmode="decimal"></span><span class="hint">From your provider's letter</span></label>
+  <label class="f">Income tax already taken<span class="m"><input id="retT" inputmode="decimal"></span><span class="hint">From all your pensions. First withdrawals are often overtaxed, so check your payslip</span></label></div></fieldset>
+ <fieldset id="f-sav" hidden><legend>Savings interest</legend>
+  <label class="f">Interest before tax<span class="m"><input id="sav" inputmode="decimal"></span><span class="hint">Leave out ISA interest</span></label></fieldset>
+ <fieldset id="f-wag" hidden><legend>Wages</legend><div class="two">
+  <label class="f">Amount before tax<span class="m"><input id="wag" inputmode="decimal"></span><span class="hint">From your P60 or payslips</span></label>
+  <label class="f">Income tax already taken<span class="m"><input id="wagT" inputmode="decimal"></span><span class="hint">Not National Insurance</span></label></div></fieldset>
+ <fieldset id="f-ren" hidden><legend>Rental income</legend><div class="two">
+  <label class="f">Profit after costs<span class="m"><input id="ren" inputmode="decimal"></span><span class="hint">Rent less costs, but before any mortgage interest</span></label>
+  <label class="f">Mortgage interest<span class="m"><input id="renM" inputmode="decimal"></span><span class="hint">On homes you let out</span></label></div></fieldset>
+ <fieldset id="f-div" hidden><legend>Dividends</legend>
+  <label class="f">Dividends received<span class="m"><input id="div" inputmode="decimal"></span><span class="hint">Leave out shares held in an ISA</span></label></fieldset>
+ <fieldset id="f-stu" hidden><legend>Student loan</legend><div class="two">
+  <label class="f">Repayment plan<select id="plan"><option value="1">Plan 1</option><option value="2">Plan 2</option><option value="4" selected>Plan 4 (Scotland)</option><option value="5">Plan 5</option><option value="0">Postgraduate loan only</option></select></label>
+  <label class="f">Already repaid from wages<span class="m"><input id="stuP" inputmode="decimal"></span><span class="hint">Leave blank if none</span></label></div>
+  <label class="tick" id="pgL"><input type="checkbox" id="pg"><span>I also have a postgraduate loan</span></label></fieldset>
+ <fieldset id="f-chi" hidden><legend>Child Benefit</legend>
+  <p class="hint">The benefit isn't taxed as income, but the higher earner in a couple pays some or all of it back once their income is over £60,000.</p><div class="two">
+  <label class="f">Children you get it for<select id="chiN"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
+  <label class="f">Who has the higher income?<select id="chiW"><option value="me">Me, or I have no partner</option><option value="them">My partner</option></select></label>
+  <label class="f">Amount received, if not the full year<span class="m"><input id="chiA" inputmode="decimal"></span><span class="hint">Leave blank if you got it all year</span></label></div></fieldset>
+ <fieldset id="f-mar" hidden><legend>Marriage Allowance</legend>
+  <label class="f">What happens to the £1,260<select id="mar"><option value="get">My partner transfers it to me</option><option value="give">I transfer it to my partner</option></select></label></fieldset>
+ <fieldset id="f-gif" hidden><legend>Gift Aid</legend>
+  <label class="f">Donations you made<span class="m"><input id="gif" inputmode="decimal"></span><span class="hint">What you gave, before the charity claims 25p per £1</span></label></fieldset>
+ <fieldset id="f-poa" hidden><legend>Already paid on account</legend>
+  <label class="f">Total paid towards this year's bill<span class="m"><input id="poa" inputmode="decimal"></span><span class="hint">Your January and July payments added together</span></label></fieldset>
+</form>
+
+
+<aside id="result">
+ <section class="sum" aria-live="polite"><p id="sumT">Your Self Assessment bill</p><p class="big" id="bill">£0</p><p id="month"></p>
+  <dl id="lines"></dl><div class="bar" id="bar" aria-hidden="true"></div><div class="key" id="key"></div></section>
+ <div id="warn"></div>
+ <section class="box"><h2>When you'd pay it</h2><dl id="pay"></dl><p class="hint" id="payN" style="margin-top:8px"></p></section>
+</aside>
+</main>
+<a id="mini" href="#result"><span>Your bill</span><span id="miniB"></span></a>
+
+
+<section class="band" style="padding-top:0">
+<details id="calc"><summary><span id="calcS">Show the calculation</span></summary><div id="work"></div></details>
+</section>
+<section class="band notes">
+<p class="hint"><strong>What this leaves out:</strong> capital gains, losses, voluntary Class 2 National Insurance, the pension annual allowance charge, and the yearly cap on National Insurance if you also have a high wage.</p>
+<p class="hint" id="prov"></p>
+<p class="hint">Rates checked on 17 December 2026 against <a href="https://www.gov.uk/government/publications/rates-and-allowances-income-tax/income-tax-rates-and-allowances-current-and-past">GOV.UK</a>, <a href="https://www.gov.scot/publications/scottish-income-tax-rates-and-bands/pages/2027-to-2028/">gov.scot</a> and <a href="https://www.gov.wales/node/80205">gov.wales</a>. This is an estimate, not tax advice, and isn't connected to HMRC. Your figures stay in your browser.</p>
+</section>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="footer-logo-icon"><img src="../icon.png" alt="Last Post"></div>
+      <span class="footer-logo-text">Last Post</span>
+    </div>
+    <div class="footer-links">
+      <a href="../">Home</a>
+      <a href="../privacy.html">Privacy Policy</a>
+      <a href="mailto:lastposthelp@gmail.com">Support</a>
+    </div>
+    <p class="footer-copy">&copy; 2026 Last Post. All rights reserved.</p>
+  </div>
+</footer>
+
+<script>
+/*ENGINE*/
+const YEARS={
+ '2025/26':{sc:[2827,14921],bpa:3130,sav:[.20,.40,.45],div:[.0875,.3375,.3935],propUK:[.20,.40,.45],propS:0,fin:.20,loan:{1:26065,2:28470,4:32745,5:null},cb:[26.05,17.25,52],pay:2027},
+ '2026/27':{sc:[3967,16956],bpa:3250,sav:[.20,.40,.45],div:[.1075,.3575,.3935],propUK:[.20,.40,.45],propS:0,fin:.20,loan:{1:26900,2:29385,4:33795,5:25000},cb:[27.05,17.9,53],pay:2028},
+ '2027/28':{sc:[4106,17547],bpa:3370,sav:[.24,.44,.49],div:[.1075,.3575,.3935],propUK:[.24,.44,.49],propS:.06,fin:.24,loan:{1:28005,2:29385,4:33795,5:26025},pta:13036.4,cb:[28,18.55,52],pay:2029}};
+function taxCalc(i){
+ const Y=YEARS[i.year],S=i.nation==='S',up=Math.max,lo=Math.min,r2=x=>Math.round((x+1e-9)*100)/100,warn=[];
+ const exp=i.ta?lo(1000,i.se):i.seX;
+ const pSe=up(0,i.se-exp),pLlp=up(0,i.llp-i.llpX),P=pSe+pLlp;
+ const tfWant=i.retF==='q'?i.retW*.25:i.retF==='all'?i.retW:i.retF==='own'?lo(i.retA,i.retW):0,tf=lo(tfWant,268275),wdTax=i.retW-tf;
+ if(tfWant>268275)warn.push('Most people can only take £268,275 tax free in their lifetime, so the rest is taxed here.');
+ const pn=i.retS+i.retP+wdTax,earn=P+i.wag,src=i.wagT+i.retT;
+ let ras=0,claim=0;
+ if(i.penT==='claim'){claim=lo(i.pen,earn);if(i.pen>earn)warn.push('Your pension contributions are more than your earnings from work, so relief is only given up to your earnings.')}
+ else{const g=i.pen/.8,cap=up(3600,earn);ras=lo(g,cap);if(g>cap+.005)warn.push('Your pension contributions are more than your earnings from work, so relief is only given up to your earnings.')}
+ if((i.penT==='claim'?claim:ras)>60000)warn.push('You may have gone over the £60,000 pension annual allowance. Any extra charge isn\'t included here.');
+ const gift=i.gif/.8,G=ras+gift;
+ const income=earn+pn+i.ren+i.sav+i.div, ani=up(0,income-claim-G);
+ if(wdTax>0&&(i.penT==='claim'?claim:ras)>10000)warn.push('Once you\'ve taken a taxable withdrawal, you can usually only pay £10,000 a year into a pension without a tax charge. Any charge isn\'t included here.');
+ if(i.retS>0&&!i.spa)warn.push('If you\'d reached State Pension age by 6 April at the start of this tax year, choose "Over State Pension age" as well, because you stop paying Class 4 National Insurance.');
+ let pa=ani>100000?up(0,12570-Math.floor((ani-100000)/2)):12570;
+ if(i.mar==='give'){pa=up(0,pa-1260)}
+ const basePa=pa; if(i.blind)pa+=Y.bpa;
+ let left=pa;const take=x=>{const u=lo(x,left);left-=u;return x-u};
+ const T1=take(up(0,earn+pn-claim)),T2=take(i.ren),T3=take(i.sav),T4=take(i.div);
+ const inf=Infinity,ukL=[37700+G,125140+G,inf],ukN=['Basic','Higher','Additional'];
+ const mk=(L,N,R)=>L.map((to,k)=>({to,n:N[k],r:R[k],k}));
+ const scN=['Starter','Basic','Intermediate','Higher','Advanced','Top'],scR=[.19,.20,.21,.42,.45,.48],scL=[Y.sc[0],Y.sc[1]+G,31092+G,62430+G,125140+G,inf];
+ const main=S?mk(scL,scN,scR):mk(ukL,ukN,[.20,.40,.45]);
+ const prop=S?mk(scL,scN,scR.map(r=>r+Y.propS)):mk(ukL,ukN,Y.propUK);
+ const rows=[];let high=false;
+ const slice=(t,bands,from,amt,hk)=>{let a=0;for(const b of bands){const x=up(0,lo(from+amt,b.to)-up(from,a));if(x>.004){rows.push({t,n:b.n,x,r:b.r,tax:x*b.r});if(b.k>=hk)high=true}a=b.to}};
+ const hMain=S?3:1;
+ slice(pn?(earn?'Earnings and pension':'Pension'):'Earnings',main,0,T1,hMain);slice('Rental',prop,T1,T2,hMain);
+ const tot=T1+T2+T3+T4,psa=tot<=ukL[0]?1000:tot<=ukL[1]?500:0;
+ const z=lo(T3,up(0,5000-T1-T2)+psa);
+ if(z>0)rows.push({t:'Savings',n:'Tax-free allowances',x:z,r:0,tax:0});
+ slice('Savings',mk(ukL,ukN,Y.sav),T1+T2+z,T3-z,1);
+ const d=lo(T4,500);if(d>0)rows.push({t:'Dividends',n:'Dividend allowance',x:d,r:0,tax:0});
+ slice('Dividends',mk(ukL,ukN,Y.div),T1+T2+T3+d,T4-d,1);
+ if(tot>ukL[0])high=true;
+ let it=rows.reduce((s,r)=>s+r.tax,0);const gross=it;
+ const fin=lo(it,Y.fin*up(0,lo(i.renM,i.ren,up(0,earn+pn-claim+i.ren-pa))));it-=fin;
+ let mar=0;
+ if(i.mar==='get'){if(high)warn.push('You can\'t receive Marriage Allowance this year, because some of your income is taxed above the '+(S?'intermediate':'basic')+' rate. It hasn\'t been included.');else{mar=lo(it,252);it-=mar}}
+ if(i.mar==='give'&&high)warn.push('You can only transfer Marriage Allowance if you aren\'t a higher-rate taxpayer.');
+ let pta=0;if(Y.pta&&(i.spa||i.retS>0)){pta=lo(it,up(0,94-up(0,income-Y.pta)/3));it-=pta}
+ const c4a=i.spa?0:up(0,lo(P,50270)-12570)*.06,c4b=i.spa?0:up(0,P-50270)*.02,c4=c4a+c4b;
+ let sl=0,ug=0,pgr=0,slBase=0;const un=i.ren+i.sav+i.div;
+ if(i.stu){slBase=up(0,earn+pn+(un>2000?un:0)-claim-ras);
+  if(i.plan){const th=Y.loan[i.plan];if(th===null)warn.push('Plan 5 repayments only started in April 2026, so none is due for 2025/26.');else ug=Math.floor(up(0,slBase-th)*.09+1e-9)}
+  if(i.pg||!i.plan)pgr=Math.floor(up(0,slBase-21000)*.06+1e-9);
+  sl=ug+pgr}
+ let cbT=0,cbP=0,cb=0;if(i.chi){cbT=r2(i.chiA||(Y.cb[0]+Y.cb[1]*(i.chi-1))*Y.cb[2]);if(i.chiW==='me'){cbP=lo(100,Math.floor(up(0,ani-60000)/200+1e-9));cb=Math.floor(Math.floor(cbT+1e-6)*cbP/100+1e-9)}}
+ it=r2(it);const C4=r2(c4),slDue=up(0,sl-i.stuP);
+ const bill=r2(it+C4+cb-src+slDue),rel=r2(it+C4+cb-src);
+ const onAcc=rel>=1000&&src<=.8*(it+C4+cb)?r2(rel/2):0;
+ return{Y,S,warn,exp,pSe,pLlp,P,earn,ras,claim,gift,G,income,ani,pa,basePa,T1,T2,T3,T4,rows,gross,fin,mar,it,c4a,c4b,C4,ug,pgr,sl,slBase,slDue,bill,rel,onAcc,balance:r2(bill-i.poa),tf,wdTax,pn,src,pta,cbT,cbP,cb,keep:income+tf-it-C4-sl-cb}}
+/*END*/
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),num=id=>{const v=parseFloat(String($(id).value).replace(/[^0-9.]/g,''));return isFinite(v)?v:0};
+const gb=(x,p=2)=>(x<0?'-£':'£')+Math.abs(x).toLocaleString('en-GB',{minimumFractionDigits:p,maximumFractionDigits:p}),g0=x=>gb(x,Number.isInteger(x)?0:2),pc=r=>+(r*100).toFixed(2)+'%';
+const OPT=['llp','pen','ret','sav','wag','ren','div','stu','chi','mar','gif','bli','age','poa'],on=k=>$('o-'+k).checked,v=(k,id)=>on(k)?num(id):0;
+const NAT={S:'Scotland',E:'England',W:'Wales',N:'Northern Ireland'};
+const dl=a=>a.map(([k,x])=>`<div><dt>${k}</dt><dd>${x}</dd></div>`).join('');
+const tb=(head,rows)=>`<table><thead><tr>${head.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr${r.t?' class="t"':''}>${r.c.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+function run(){
+ OPT.forEach(k=>{const f=$('f-'+k);if(f)f.hidden=!on(k)});
+ $('expL').style.opacity=$('ta').checked?.45:1;$('seX').disabled=$('ta').checked;$('pgL').hidden=$('plan').value==='0';$('retL').hidden=$('retF').value!=='own';$('retH').textContent={q:'The usual rule for taking money straight from a pot',all:'You took only your tax-free lump sum',own:'Up to what you took out',none:'You\'ve already had your tax-free cash'}[$('retF').value];
+ const i={nation:$('nation').value,year:$('year').value,se:num('se'),seX:num('seX'),ta:$('ta').checked,llp:v('llp','llp'),llpX:v('llp','llpX'),pen:v('pen','pen'),penT:$('penT').value,sav:v('sav','sav'),wag:v('wag','wag'),wagT:v('wag','wagT'),retS:v('ret','retS'),retP:v('ret','retP'),retW:v('ret','retW'),retF:$('retF').value,retA:v('ret','retA'),retT:v('ret','retT'),ren:v('ren','ren'),renM:v('ren','renM'),div:v('div','div'),stu:on('stu'),plan:+$('plan').value,pg:$('pg').checked&&$('plan').value!=='0',stuP:v('stu','stuP'),chi:on('chi')?+$('chiN').value:0,chiW:$('chiW').value,chiA:v('chi','chiA'),mar:on('mar')?$('mar').value:'',gif:v('gif','gif'),blind:on('bli'),spa:on('age'),poa:v('poa','poa')};
+ const r=taxCalc(i),Y=r.Y;
+ $('sumT').textContent=(r.bill<0?'Refund due for ':'Your Self Assessment bill for ')+i.year;
+ $('bill').textContent=gb(Math.abs(r.bill));$('miniB').textContent=gb(r.bill);
+ $('month').textContent=r.bill>0?'Set aside '+gb(r.bill/12)+' a month to cover it':'';
+ const L=[['Income tax',gb(r.it)],['Class 4 National Insurance',gb(r.C4)]];
+ if(i.chi&&i.chiW==='me')L.push(['Child Benefit charge',gb(r.cb)]);
+ if(i.stu)L.push(['Student loan',gb(r.slDue)]);if(r.src)L.push(['Income tax already taken','-'+gb(r.src)]);if(r.tf)L.push(['Tax-free pension cash, not taxed',gb(r.tf)]);
+ $('lines').innerHTML=dl(L);
+ const parts=[['You keep',Math.max(0,r.keep),'#ffffff'],['Income tax',r.it,'#ffb8a6'],['National Insurance',r.C4,'#ffd84a'],['Child Benefit charge',r.cb,'#d9c2ff'],['Student loan',r.sl,'#1a1817']].filter(p=>p[1]>0),T=parts.reduce((s,p)=>s+p[1],0);
+ $('bar').innerHTML=parts.map(p=>`<i style="width:${p[1]/T*100}%;background:${p[2]}"></i>`).join('');
+ $('key').innerHTML=parts.map(p=>`<span><b style="background:${p[2]}"></b>${p[0]} ${Math.round(p[1]/T*100)}%</span>`).join('');
+ $('warn').innerHTML=r.warn.map(w=>`<p>${w}</p>`).join('');
+ const J=Y.pay,next=`${J-1}/${String(J).slice(2)}`,pay=[];
+ pay.push([`<strong>31 January ${J}</strong>`,`<strong>${gb(r.balance+r.onAcc)}</strong>`],[r.balance<0?`Overpaid for ${i.year}`:`Balance for ${i.year}`,gb(r.balance)],[`First payment on account for ${next}`,gb(r.onAcc)],[`<strong>31 July ${J}</strong>`,`<strong>${gb(r.onAcc)}</strong>`]);
+ $('pay').innerHTML=dl(pay);
+ $('payN').textContent=(r.onAcc?`Each payment on account is half of this bill${i.stu?', leaving out the student loan':''}.`:'No payments on account are due, because the bill is under £1,000 or most of the tax was taken from your wages or pension.')+(on('poa')?'':' If you\'ve already made payments on account for '+i.year+', choose "Already paid on account".')+(i.year==='2027/28'?' HMRC plans to replace January and July payments on account with more regular ones from April 2029.':'');
+ $('prov').textContent=i.year==='2027/28'?'2027/28 is provisional. '+(i.nation==='S'?'The Scottish rates and bands are proposals that the Scottish Parliament still has to approve. ':i.nation==='W'?'The Welsh rates are proposals that the Senedd still has to approve. ':'')+(i.chi?'The £60,000 Child Benefit limit is assumed to stay the same. ':'')+(r.pta?'The Pension Tax Allowance was announced in the October 2026 Budget and still has to become law. ':'')+(i.stu&&i.plan===4?'The Plan 4 threshold for 2027/28 wasn\'t available, so the 2026/27 figure is used.':''):'';
+ /* calculation */
+ const A=[];const add=(k,x,t)=>A.push({c:[k,x],t});
+ if(i.se||!(i.llp||r.pn||i.wag))add(`Self-employed income less ${i.ta?'trading allowance':'expenses'}`,gb(r.pSe));
+ if(i.llp)add('Partnership or LLP profit less expenses',gb(r.pLlp));
+ if(i.wag)add('Wages',gb(i.wag));if(i.retS)add('State Pension',gb(i.retS));if(i.retP)add('Private or workplace pension',gb(i.retP));if(r.wdTax)add('Taxable part of pension withdrawal',gb(r.wdTax));if(i.ren)add('Rental profit',gb(i.ren));if(i.sav)add('Savings interest',gb(i.sav));if(i.div)add('Dividends',gb(i.div));
+ add('Total taxable income',gb(r.income),1);
+ if(r.claim)add('Pension contributions taken off','-'+gb(r.claim));
+ add('Personal Allowance'+(i.mar==='give'?' after transfer':''),'-'+gb(r.basePa));if(i.blind)add('Blind Person\'s Allowance','-'+gb(Y.bpa));
+ add('Income taxed',gb(r.T1+r.T2+r.T3+r.T4),1);
+ let h='<h3>Income</h3>'+tb(['Step','Amount'],A);
+ if(r.tf)h+=`<p class="hint" style="margin-top:8px">${gb(r.tf)} of your ${gb(i.retW)} pension withdrawal is tax free, so it isn't counted as income.</p>`;
+ if(r.G)h+=`<p class="hint" style="margin-top:8px">Your ${r.ras?'pension contributions':''}${r.ras&&r.gift?' and ':''}${r.gift?'Gift Aid donations':''}, worth ${gb(r.G)} with basic-rate relief added, widen your tax bands by that amount.</p>`;
+ const I=r.rows.map(x=>({c:[`${x.t}: ${x.n}${x.r?' rate':''}`,gb(x.x),pc(x.r),gb(x.tax)]}));
+ if(r.fin)I.push({c:['Mortgage interest relief','',pc(Y.fin),'-'+gb(r.fin)]});if(r.mar)I.push({c:['Marriage Allowance','','','-'+gb(r.mar)]});
+ if(r.pta)I.push({c:['Pension Tax Allowance','','','-'+gb(r.pta)]});
+ I.push({c:['Income tax','','',gb(r.it)],t:1});
+ h+=`<h3>Income tax in ${NAT[i.nation]}</h3>`+tb(['Type and band','Amount','Rate','Tax'],I);
+ h+='<h3>Class 4 National Insurance</h3>'+(i.spa?'<p>None, because you\'re over State Pension age at the start of the tax year.</p>':tb(['Profit band','Amount','Rate','Due'],[{c:['£12,570 to £50,270',gb(Math.max(0,Math.min(r.P,50270)-12570)),'6%',gb(r.c4a)]},{c:['Over £50,270',gb(Math.max(0,r.P-50270)),'2%',gb(r.c4b)]},{c:['National Insurance','','',gb(r.C4)],t:1}]));
+ if(i.stu){const q=[{c:['Income counted',gb(r.slBase)]}];if(i.plan&&Y.loan[i.plan])q.push({c:[`Plan ${i.plan}: 9% over ${g0(Y.loan[i.plan])}`,gb(r.ug)]});if(i.pg||!i.plan)q.push({c:['Postgraduate: 6% over £21,000',gb(r.pgr)]});if(i.stuP)q.push({c:['Already repaid from wages','-'+gb(i.stuP)]});q.push({c:['Student loan due',gb(r.slDue)],t:1});h+='<h3>Student loan</h3>'+tb(['Step','Amount'],q)}
+ if(i.chi)h+='<h3>Child Benefit charge</h3>'+(i.chiW==='them'?'<p>None for you, because your partner has the higher income. They pay the charge if their income is over £60,000.</p>':tb(['Step','Amount'],[{c:['Child Benefit for the year'+(i.chiA?'':` (${Y.cb[2]} weeks)`),gb(r.cbT)]},{c:['Your income after pension contributions and Gift Aid',gb(r.ani)]},{c:['Share paid back: 1% for every £200 over £60,000',r.cbP+'%']},{c:['Child Benefit charge',gb(r.cb)],t:1}]));
+ $('work').innerHTML=h;
+}
+$('form').addEventListener('input',run);$('form').addEventListener('change',run);$('form').addEventListener('submit',e=>e.preventDefault());
+$('form').addEventListener('focusout',e=>{const t=e.target;if(t.inputMode==='decimal'&&t.value.trim()){const n=num(t.id);t.value=n.toLocaleString('en-GB',{maximumFractionDigits:2})}});
+$('nation').addEventListener('change',()=>{$('plan').value={S:'4',N:'1'}[$('nation').value]||'2';run()});
+$('clear').addEventListener('click',()=>{document.querySelectorAll('input').forEach(x=>{x.type==='checkbox'?x.checked=false:x.value=''});run();$('se').focus()});
+$('calc').addEventListener('toggle',()=>{$('calcS').textContent=$('calc').open?'Hide the calculation':'Show the calculation'});
+run();
+}
+</script>
+</body>
+</html>
